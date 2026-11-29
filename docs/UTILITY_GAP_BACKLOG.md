@@ -224,6 +224,22 @@ Central list of reusable utility candidates discovered during sketch migrations.
   - Seen in: `projects/pixelate/project.config.ts`, `docs/audits/PIXELATE_MIGRATION_AUDIT.md`
   - Notes: deferred on purpose; the pixelate spec ruled out a new technique and `init` covers it. Revisit if more DOM-type projects arrive (e.g. the planned text dither/blur effect built on `lib/pixelate/stepper.js`).
 
+### SVG / plotter output
+
+- ID: `svg-group-helper`
+  - Status: `candidate`
+  - Priority: **medium**
+  - Need: helper on the SVG utility to create a `<g id>` under a parent (default: stage), e.g. `svg.group(id, parent?)`, so pen layers and sub-groups don't need `createElementNS` boilerplate.
+  - Seen in: `projects/on-lines/sketches/patchwork-lines-svg.js`, `texture-sheet-svg.js`, `lattice-moire-svg.js` (identical local `group()`), `grid-lattice-svg.js` (inline `createElementNS`)
+  - Notes: optionally accept shared pen attrs (stroke, stroke-width, fill none, round caps/joins) since every pen group sets the same five attributes.
+
+- ID: `join-segments`
+  - Status: `candidate`
+  - Priority: **medium**
+  - Need: join same-direction segments `[a, b]` whose end meets another's start into continuous polylines (one path per line → no pen lift per cell).
+  - Seen in: `projects/on-lines/sketches/patchwork-lines-svg.js`, `lattice-moire-svg.js` (identical local `joinSegments()`)
+  - Notes: current version keys points by `toFixed(3)` and assumes all segments of a direction run the same way. A general version might also join reversed segments, but keep the simple contract unless a sketch needs more.
+
 ### SVG export
 
 - ID: `async-svg-text-export`

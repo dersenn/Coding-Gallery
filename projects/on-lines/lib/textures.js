@@ -10,6 +10,7 @@
 // - Randomness comes in through `env`, the caller owns determinism:
 //     env.rnd()       → [0, 1)   seeded random
 //     env.noise(x, y) → [-1, 1]  seeded 2D noise (e.g. simplex)
+//     env.frame       → optional rect; textures run continuously across it (see 1.)
 // - A rect is { x, y, w, h }.
 //
 // Layers
@@ -38,33 +39,48 @@ export const rampDensity = r => (x, y) => clamp01(((x - r.x) / r.w + (y - r.y) /
 
 // ─── 1. Distributions ────────────────────────────────────────────────────────
 
+/** Is p inside r grown by `pad`? */
+const inside = (p, r, pad = 0) => p.x >= r.x - pad && p.x <= r.x + r.w + pad && p.y >= r.y - pad && p.y <= r.y + r.h + pad
+
+// Continuous textures across rects: pass `env.frame` (e.g. the page rect).
+// Distributions are then laid out over the frame and each rect only gets
+// the points whose centre falls inside it (no pad, no duplicates), so
+// neighbouring rects with the same texture continue each other seamlessly.
+// Without a frame every rect is its own little world (Texture Sheet).
+
 /**
  * Lattice of points covering `r` (+ `pad`), optionally staggered (hex rows),
- * rotated around the rect centre and jittered (± `jitter`, in units).
+ * rotated around the rect centre (or the frame centre) and jittered (± `jitter`, in units).
  */
-export function gridPoints(r, { spacing, rowSpacing = spacing, stagger = false, angle = 0, jitter = 0, pad = spacing }, { rnd }) {
-  const c = rectCenter(r)
-  const R = Math.hypot(r.w, r.h) / 2 + pad
+export function gridPoints(r, { spacing, rowSpacing = spacing, stagger = false, angle = 0, jitter = 0, pad = spacing }, { rnd, frame }) {
+  const c = rectCenter(frame ?? r)
+  const reach = frame ? 0 : pad
   const cos = Math.cos(angle), sin = Math.sin(angle)
-  const rows = Math.ceil(R / rowSpacing)
-  const cols = Math.ceil(R / spacing) + 1
+
+  // rect corners in lattice coords → index range to walk
+  const corners = [[r.x, r.y], [r.x + r.w, r.y], [r.x, r.y + r.h], [r.x + r.w, r.y + r.h]].map(([x, y]) => {
+    const dx = x - c.x, dy = y - c.y
+    return { u: dx * cos + dy * sin, v: -dx * sin + dy * cos }
+  })
+  const us = corners.map(p => p.u), vs = corners.map(p => p.v)
+  const i0 = Math.floor((Math.min(...us) - reach) / spacing) - 1, i1 = Math.ceil((Math.max(...us) + reach) / spacing) + 1
+  const j0 = Math.floor((Math.min(...vs) - reach) / rowSpacing) - 1, j1 = Math.ceil((Math.max(...vs) + reach) / rowSpacing) + 1
+
   const out = []
-  for (let j = -rows; j <= rows; j++) {
+  for (let j = j0; j <= j1; j++) {
     const shift = stagger && j % 2 ? spacing / 2 : 0
-    for (let i = -cols; i <= cols; i++) {
+    for (let i = i0; i <= i1; i++) {
       const lx = i * spacing + shift + bell(rnd) * jitter
       const ly = j * rowSpacing + bell(rnd) * jitter
-      const x = c.x + lx * cos - ly * sin
-      const y = c.y + lx * sin + ly * cos
-      if (x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad) out.push(P(x, y))
+      const p = P(c.x + lx * cos - ly * sin, c.y + lx * sin + ly * cos)
+      if (inside(p, r, reach)) out.push(p)
     }
   }
   return out
 }
 
-/** Poisson-disc scatter (Bridson). Even but organic spacing. */
-export function poissonPoints(r, { minDist, tries = 20, pad = 0 }, { rnd }) {
-  const x0 = r.x - pad, y0 = r.y - pad, w = r.w + 2 * pad, h = r.h + 2 * pad
+/** Bridson over the rect x0, y0, w, h. */
+function bridson(x0, y0, w, h, minDist, tries, rnd) {
   const cell = minDist / Math.SQRT2
   const gw = Math.ceil(w / cell), gh = Math.ceil(h / cell)
   const grid = new Array(gw * gh).fill(null)
@@ -97,6 +113,20 @@ export function poissonPoints(r, { minDist, tries = 20, pad = 0 }, { rnd }) {
     if (!found) active.splice(i, 1)
   }
   return out
+}
+
+// frame → (minDist, tries) → points; a new frame object per draw starts fresh
+const poissonCache = new WeakMap()
+
+/** Poisson-disc scatter (Bridson). Even but organic spacing. With a frame: one scatter over the frame, shared. */
+export function poissonPoints(r, { minDist, tries = 20, pad = 0 }, { rnd, frame }) {
+  if (!frame) return bridson(r.x - pad, r.y - pad, r.w + 2 * pad, r.h + 2 * pad, minDist, tries, rnd)
+
+  if (!poissonCache.has(frame)) poissonCache.set(frame, new Map())
+  const cache = poissonCache.get(frame)
+  const key = `${minDist}|${tries}`
+  if (!cache.has(key)) cache.set(key, bridson(frame.x, frame.y, frame.w, frame.h, minDist, tries, rnd))
+  return cache.get(key).filter(p => inside(p, r))
 }
 
 

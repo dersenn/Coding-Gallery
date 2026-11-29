@@ -81,8 +81,44 @@ const PATCHWORK_LINES_CONTROLS: ProjectControlDefinition[] = [
     controls: [
       { key: 'divisions', label: 'Cells (short side)', type: 'slider', default: 15, min: 3, max: 40, step: 1 },
       { key: 'shufflePatterns', label: 'Shuffle patterns', type: 'toggle', default: false },
-      { key: 'connectLines', label: 'Connect lines (zigzag)', type: 'toggle', default: false },
       { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 1.5, step: 0.05 },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+  {
+    id: 'noise',
+    label: 'Noise Sample',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'sampleMultiplier', label: 'Sample multiplier', type: 'slider', default: 2, min: 0, max: 10, step: 1, randomize: true },
+      { key: 'scale', label: 'Scale (1/mm)', type: 'slider', default: 0.005, min: 0.0005, max: 0.02, step: 0.0005, randomize: true },
+      { key: 'offset', label: 'Offset', type: 'slider', default: 1000, min: 1000, max: 10000, step: 1000, randomize: true },
+      { key: 'stretchX', label: 'Stretch X', type: 'slider', default: 1, min: 0.1, max: 10, step: 0.1, randomize: true },
+      { key: 'stretchY', label: 'Stretch Y', type: 'slider', default: 1, min: 0.1, max: 10, step: 0.1, randomize: true },
+      { key: 'contrast', label: 'Contrast', type: 'slider', default: 1, min: 0.1, max: 5, step: 0.1, randomize: true },
+      { key: 'octaves', label: 'Octaves', type: 'slider', default: 3, min: 1, max: 10, step: 1, randomize: true },
+      { key: 'lacunarity', label: 'Lacunarity', type: 'slider', default: 1.1, min: 0.1, max: 10, step: 0.1, randomize: true },
+      { key: 'persistence', label: 'Persistence', type: 'slider', default: 0.9, min: 0.1, max: 10, step: 0.1, randomize: true },
+    ]
+  }
+]
+
+const PATCHWORK_TEXTURES_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'textures',
+    label: 'Textures',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'divisions', label: 'Cells (short side)', type: 'slider', default: 8, min: 2, max: 30, step: 1 },
+      { key: 'gutterMm', label: 'Gutter (mm)', type: 'slider', default: 0, min: 0, max: 6, step: 0.5 },
+      { key: 'textureScale', label: 'Texture scale', type: 'slider', default: 1, min: 0.4, max: 3, step: 0.05 },
+      { key: 'organic', label: 'Organic', type: 'slider', default: 1, min: 0, max: 3, step: 0.05 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 1.5, step: 0.05 },
+      { key: 'showBands', label: 'Show bands', type: 'toggle', default: false },
       { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
     ]
   },
@@ -145,6 +181,159 @@ const TEXTURE_SHEET_CONTROLS: ProjectControlDefinition[] = [
   }
 ]
 
+const LATTICE_STIPPLE_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'grid',
+    label: 'Grid',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'cols', label: 'Cols', type: 'slider', default: 10, min: 2, max: 60, step: 1 },
+      { key: 'rows', label: 'Rows', type: 'slider', default: 14, min: 2, max: 90, step: 1 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 1.5, step: 0.05 },
+      { key: 'showLattice', label: 'Lattice lines', type: 'toggle', default: false },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+  {
+    id: 'stipple',
+    label: 'Stipple',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'dotSpacingMm', label: 'Dot spacing (mm)', type: 'slider', default: 0.8, min: 0.3, max: 3, step: 0.05 },
+      { key: 'densityMin', label: 'Density min', type: 'slider', default: 0, min: 0, max: 1, step: 0.01 },
+      { key: 'densityMax', label: 'Density max', type: 'slider', default: 0.9, min: 0, max: 1, step: 0.01 },
+      { key: 'contrast', label: 'Contrast', type: 'slider', default: 1, min: 0.1, max: 5, step: 0.1, randomize: true },
+      { key: 'toneOffset', label: 'Tone noise offset', type: 'slider', default: 0, min: 0, max: 10000, step: 100, randomize: true },
+      { key: 'colorShare', label: 'Colour share', type: 'slider', default: 0.3, min: 0, max: 1, step: 0.01, randomize: true },
+    ]
+  },
+  {
+    id: 'warp',
+    label: 'Warp',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'warpAmpMm', label: 'Warp amp (mm)', type: 'slider', default: 9, min: 0, max: 80, step: 1 },
+      { key: 'warpScale', label: 'Warp scale (1/mm)', type: 'slider', default: 0.035, min: 0.002, max: 0.24, step: 0.001 },
+      { key: 'warpScaleX', label: 'Warp scale X', type: 'slider', default: 1, min: 0.2, max: 5, step: 0.05 },
+      { key: 'warpScaleY', label: 'Warp scale Y', type: 'slider', default: 1, min: 0.2, max: 5, step: 0.05 },
+      { key: 'octaves', label: 'Octaves', type: 'slider', default: 1, min: 1, max: 6, step: 1 },
+      { key: 'lacunarity', label: 'Lacunarity', type: 'slider', default: 2.0, min: 1.2, max: 4.0, step: 0.1, visibleWhenSelectKey: 'octaves', visibleWhenSelectValues: [2, 3, 4, 5, 6] },
+      { key: 'persistence', label: 'Persistence', type: 'slider', default: 0.5, min: 0.1, max: 0.95, step: 0.05, visibleWhenSelectKey: 'octaves', visibleWhenSelectValues: [2, 3, 4, 5, 6] }
+    ]
+  },
+  {
+    id: 'pin',
+    label: 'Pinning',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: false,
+    controls: [
+      { key: 'pinEdges', label: 'Pin edges', type: 'toggle', default: false },
+      { key: 'pinFalloff', label: 'Pin falloff', type: 'slider', default: 20, min: 0, max: 80, step: 1 },
+    ]
+  }
+]
+
+/** One lattice's warp controls, keys prefixed with `p` ('a' | 'b'). */
+const latticeControls = (p: string, label: string, d: { warpAmpMm: number, offset: number }): ProjectControlDefinition => ({
+  id: `${p}-warp`,
+  label,
+  type: 'group',
+  collapsible: true,
+  defaultOpen: true,
+  controls: [
+    { key: `${p}Show`, label: 'Show', type: 'toggle', default: true },
+    { key: `${p}WarpAmpMm`, label: 'Warp amp (mm)', type: 'slider', default: d.warpAmpMm, min: 0, max: 80, step: 0.5 },
+    { key: `${p}WarpScale`, label: 'Warp scale (1/mm)', type: 'slider', default: 0.035, min: 0.002, max: 0.24, step: 0.001 },
+    { key: `${p}WarpScaleX`, label: 'Warp scale X', type: 'slider', default: 1, min: 0.2, max: 5, step: 0.05 },
+    { key: `${p}WarpScaleY`, label: 'Warp scale Y', type: 'slider', default: 1, min: 0.2, max: 5, step: 0.05 },
+    { key: `${p}Octaves`, label: 'Octaves', type: 'slider', default: 1, min: 1, max: 6, step: 1 },
+    { key: `${p}Lacunarity`, label: 'Lacunarity', type: 'slider', default: 2.0, min: 1.2, max: 4.0, step: 0.1, visibleWhenSelectKey: `${p}Octaves`, visibleWhenSelectValues: [2, 3, 4, 5, 6] },
+    { key: `${p}Persistence`, label: 'Persistence', type: 'slider', default: 0.5, min: 0.1, max: 0.95, step: 0.05, visibleWhenSelectKey: `${p}Octaves`, visibleWhenSelectValues: [2, 3, 4, 5, 6] },
+    { key: `${p}Offset`, label: 'Noise offset', type: 'slider', default: d.offset, min: 0, max: 10000, step: 100 },
+    { key: `${p}NoiseGate`, label: 'Noise gate', type: 'slider', default: 0, min: 0, max: 1, step: 0.01 },
+    { key: `${p}PinEdges`, label: 'Pin edges', type: 'toggle', default: false },
+    { key: `${p}PinFalloff`, label: 'Pin falloff', type: 'slider', default: 20, min: 0, max: 80, step: 1 },
+  ]
+})
+
+const LATTICE_MOIRE_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'grid',
+    label: 'Grid (both lattices)',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      {
+        key: 'direction',
+        label: 'Direction',
+        type: 'select',
+        default: 'horizontal',
+        options: [
+          { label: 'Horizontal', value: 'horizontal' },
+          { label: 'Vertical', value: 'vertical' },
+        ]
+      },
+      { key: 'cols', label: 'Cols', type: 'slider', default: 60, min: 2, max: 360, step: 1 },
+      { key: 'rows', label: 'Rows', type: 'slider', default: 100, min: 2, max: 360, step: 1 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 1, min: 0.05, max: 2, step: 0.05 },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+  latticeControls('a', 'Lattice A', { warpAmpMm: 12, offset: 0 }),
+  latticeControls('b', 'Lattice B', { warpAmpMm: 3, offset: 1600 }),
+]
+
+const TERRAZZO_OUTLINES_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'stones',
+    label: 'Stones',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'count', label: 'Count (attempts)', type: 'slider', default: 1500, min: 50, max: 6000, step: 50 },
+      { key: 'sizeMin', label: 'Size min (mm)', type: 'slider', default: 1.2, min: 0.5, max: 10, step: 0.1, randomize: true },
+      { key: 'sizeMax', label: 'Size max (mm)', type: 'slider', default: 20, min: 2, max: 60, step: 0.5, randomize: true },
+      { key: 'sizeBias', label: 'Size bias (small ↔)', type: 'slider', default: 3, min: 0.5, max: 8, step: 0.1, randomize: true },
+      { key: 'gapMm', label: 'Gap (mm)', type: 'slider', default: 0.6, min: 0, max: 5, step: 0.05, randomize: true },
+      { key: 'tries', label: 'Tries per stone', type: 'slider', default: 40, min: 1, max: 200, step: 1 },
+    ]
+  },
+  {
+    id: 'shape',
+    label: 'Shape',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'pointsMin', label: 'Points min', type: 'slider', default: 5, min: 3, max: 20, step: 1, randomize: true },
+      { key: 'pointsMax', label: 'Points max', type: 'slider', default: 10, min: 3, max: 30, step: 1, randomize: true },
+      { key: 'rimMin', label: 'Rim min (0 = scattered)', type: 'slider', default: 0.6, min: 0, max: 1, step: 0.01, randomize: true },
+      { key: 'elongation', label: 'Elongation', type: 'slider', default: 0.55, min: 0, max: 0.95, step: 0.01, randomize: true },
+      { key: 'roundness', label: 'Roundness (0 = sharp)', type: 'slider', default: 0, min: 0, max: 0.5, step: 0.01, randomize: true },
+    ]
+  },
+  {
+    id: 'pen',
+    label: 'Pen',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: false,
+    controls: [
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 1.5, step: 0.05 },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+]
+
 const metadata = {
   "id": "on-lines",
   "title": "On Lines",
@@ -183,15 +372,51 @@ const SKETCHES: ProjectSketchDefinition[] = [
     defaultActive: true,
   },
   {
+    id: 'lattice-moire-svg',
+    label: 'Lattice Moiré (SVG)',
+    technique: 'svg',
+    container: {
+      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/lattice-moire-svg.js',
+    controls: LATTICE_MOIRE_CONTROLS,
+    actions: SVG_ACTIONS,
+  },
+  {
+    id: 'lattice-stipple-svg',
+    label: 'Lattice Stipple (SVG)',
+    technique: 'svg',
+    container: {
+      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/lattice-stipple-svg.js',
+    controls: LATTICE_STIPPLE_CONTROLS,
+    actions: SVG_ACTIONS,
+  },
+  {
     id: 'patchwork-lines-svg',
     label: 'Patchwork Lines (SVG)',
     technique: 'svg',
     container: {
-      print: { width: 210, height: 297, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
+      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
       padding: '3vmin',
     },
     module: './sketches/patchwork-lines-svg.js',
     controls: PATCHWORK_LINES_CONTROLS,
+    actions: SVG_ACTIONS,
+  },
+  {
+    id: 'patchwork-textures-svg',
+    label: 'Patchwork Textures (SVG)',
+    technique: 'svg',
+    container: {
+      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/patchwork-textures-svg.js',
+    controls: PATCHWORK_TEXTURES_CONTROLS,
     actions: SVG_ACTIONS,
   },
   {
@@ -204,6 +429,18 @@ const SKETCHES: ProjectSketchDefinition[] = [
     },
     module: './sketches/texture-sheet-svg.js',
     controls: TEXTURE_SHEET_CONTROLS,
+    actions: SVG_ACTIONS,
+  },
+  {
+    id: 'terrazzo-outlines-svg',
+    label: 'Terrazzo Outlines (SVG)',
+    technique: 'svg',
+    container: {
+      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/terrazzo-outlines-svg.js',
+    controls: TERRAZZO_OUTLINES_CONTROLS,
     actions: SVG_ACTIONS,
   },
 ]

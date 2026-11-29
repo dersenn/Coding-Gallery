@@ -19,12 +19,28 @@ function squareDivisions(width, height, divisions) {
   }
 }
 
-/** Point at fraction t along the path a → corner → b. */
-function alongEdges(a, corner, b, t) {
-  const l1 = a.sub(corner).m
-  const l2 = corner.sub(b).m
-  const d = t * (l1 + l2)
-  return d <= l1 ? a.lerp(corner, d / l1) : corner.lerp(b, (d - l1) / l2)
+/**
+ * Join segments [a, b] whose end meets another's start into polylines.
+ * All segments of one direction run the same way (left→right, top→bottom, …),
+ * so a chain is just: follow end → start until nothing continues.
+ */
+function joinSegments(segs) {
+  const key = (p) => `${p.x.toFixed(3)},${p.y.toFixed(3)}`
+  const byStart = new Map(segs.map(seg => [key(seg[0]), seg]))
+  const endKeys = new Set(segs.map(seg => key(seg[1])))
+
+  const chains = []
+  segs.forEach(seg => {
+    if (endKeys.has(key(seg[0]))) return // continues another segment, not a chain start
+    const pts = [seg[0], seg[1]]
+    let next = byStart.get(key(seg[1]))
+    while (next) {
+      pts.push(next[1])
+      next = byStart.get(key(next[1]))
+    }
+    chains.push(pts)
+  })
+  return chains
 }
 
 // No svg group helper in utils/svg.ts yet — candidate for UTILITY_GAP_BACKLOG.
@@ -99,70 +115,53 @@ class MyCell extends GridCell {
     return top.map((a, i) => [a, bottom[i]])
   }
 
-  /** "/" — both ends walk tl → br, one via tr, one via bl. Equal distance = 45°. */
+  /**
+   * Diagonals connect the same edge points the horizontals/verticals use
+   * (n + 1 divisions per edge), so lines meet across neighbouring cells.
+   * They run parallel to the cell's own diagonal — 45° only in square cells.
+   */
+
+  /** Edge points along a → corner → b, corner included. */
+  edgePoints(a, corner, b, n) {
+    const { divLength } = shortcuts(this.grid.utils)
+    return [...divLength(a, corner, n + 1), corner, ...divLength(corner, b, n + 1)]
+  }
+
+  /** "/" — top/right edge → left/bottom edge */
   diagonal(n) {
-    return Array.from({ length: n }, (_, i) => {
-      const t = (i + 1) / (n + 1)
-      return [
-        alongEdges(this.tl(), this.tr(), this.br(), t),
-        alongEdges(this.tl(), this.bl(), this.br(), t),
-      ]
-    })
+    const starts = this.edgePoints(this.tl(), this.tr(), this.br(), n)
+    const ends = this.edgePoints(this.tl(), this.bl(), this.br(), n)
+    return starts.map((a, i) => [a, ends[i]])
   }
 
-  /** "\" — mirrored: tr → bl */
+  /** "\" — top/left edge → right/bottom edge */
   antiDiagonal(n) {
-    return Array.from({ length: n }, (_, i) => {
-      const t = (i + 1) / (n + 1)
-      return [
-        alongEdges(this.tr(), this.tl(), this.bl(), t),
-        alongEdges(this.tr(), this.br(), this.bl(), t),
-      ]
-    })
+    const starts = this.edgePoints(this.tr(), this.tl(), this.bl(), n)
+    const ends = this.edgePoints(this.tr(), this.br(), this.bl(), n)
+    return starts.map((a, i) => [a, ends[i]])
   }
 
-  // ── draw ──
+  // ── lines: which segments this cell contributes, per direction ──
 
-  /** Draw segments into the layer for `direction`, in that direction's colour. */
-  drawLines(svg, layers, direction, segs, style) {
-    const layer = layers[direction]
-    const stroke = style.colors[direction]
-    if (style.connect) {
-      // one continuous zigzag: every other line reversed, all joined
-      const pts = segs.flatMap((seg, i) => (i % 2 ? [seg[1], seg[0]] : seg))
-      layer.append(svg.path(new Path(pts).buildPolygon(false), 'none', stroke, style.penW))
-    } else {
-      segs.forEach(([a, b]) => layer.append(svg.line(a, b, stroke, style.penW)))
-    }
-  }
-
-  draw(svg, layers, style) {
+  lines() {
     const n = 1 // lines per cell — override per case as needed
 
     switch (this.bucket) {
       case 0:
-        this.drawLines(svg, layers, 'horizontal', this.horizontal(n), style)
-        break
+        return { horizontal: this.horizontal(n) }
       case 1:
-        this.drawLines(svg, layers, 'vertical', this.vertical(n), style)
-        break
+        return { vertical: this.vertical(n) }
       case 2:
-        this.drawLines(svg, layers, 'diagonal', this.diagonal(n), style)
-        break
+        return { diagonal: this.diagonal(n) }
       case 3:
-        this.drawLines(svg, layers, 'antiDiagonal', this.antiDiagonal(n), style)
-        break
+        return { antiDiagonal: this.antiDiagonal(n) }
       case 4:
         // cross: horizontal + vertical
-        this.drawLines(svg, layers, 'horizontal', this.horizontal(n), style)
-        this.drawLines(svg, layers, 'vertical', this.vertical(n), style)
-        break
+        return { horizontal: this.horizontal(n), vertical: this.vertical(n) }
       case 5:
       default:
         // diagonal cross: diagonal + anti-diagonal
-        this.drawLines(svg, layers, 'diagonal', this.diagonal(n), style)
-        this.drawLines(svg, layers, 'antiDiagonal', this.antiDiagonal(n), style)
-        break
+        return { diagonal: this.diagonal(n), antiDiagonal: this.antiDiagonal(n) }
     }
   }
 }
@@ -183,16 +182,15 @@ export function draw(context) {
     left: mm(12),
   }
 
+  // PENS — one per colour; each pen plots one or more line directions
+  const pens = [
+    { id: 'pen-1', color: theme.palette[0], directions: ['horizontal', 'diagonal'] },
+    { id: 'pen-2', color: theme.palette[1], directions: ['vertical', 'antiDiagonal'] },
+  ]
+
   const style = {
-    // one colour per line direction — illustration only, a plotter ignores these
-    colors: {
-      horizontal: theme.palette[0],
-      vertical: theme.palette[1],
-      diagonal: theme.palette[2],
-      antiDiagonal: theme.palette[3],
-    },
+    colors: {}, // direction → pen colour, filled in LAYERS
     penW: mm(c.penMm),
-    connect: c.connectLines,
   }
 
   const order = Array.from({ length: PATTERN_COUNT }, (_, i) => i)
@@ -204,7 +202,7 @@ export function draw(context) {
   const width = trimWidth - border.left - border.right
   const height = trimHeight - border.top - border.bottom
   const portrait = height > width
-  const splits = rndInt(2, 4)
+  const splits = rndInt(2, 2)
 
   const grid = new MyGrid({
     cols: portrait ? 1 : splits,
@@ -253,27 +251,45 @@ export function draw(context) {
   })
 
 
-  // LAYERS — one group per pen, sub-group per line direction
+  // LAYERS — one top-level group per pen, sub-group per line direction
 
   // Paper colour via CSS, not a <rect> (it would be plotted).
   svg.stage.style.background = theme.white
 
-  const pen = group('pen-1', svg.stage)
-  pen.setAttribute('fill', 'none')
-  pen.setAttribute('stroke-linecap', 'round')
-  pen.setAttribute('stroke-linejoin', 'round')
+  const layers = {}
 
-  const layers = {
-    horizontal: group('horizontal', pen),
-    vertical: group('vertical', pen),
-    diagonal: group('diagonal', pen),
-    antiDiagonal: group('anti-diagonal', pen),
-  }
+  pens.forEach(({ id, color, directions }) => {
+    const pen = group(id, svg.stage)
+    pen.setAttribute('fill', 'none')
+    pen.setAttribute('stroke', color)
+    pen.setAttribute('stroke-linecap', 'round')
+    pen.setAttribute('stroke-linejoin', 'round')
+
+    directions.forEach(direction => {
+      layers[direction] = group(direction, pen)
+      style.colors[direction] = color
+    })
+  })
 
 
-  // DRAWING
+  // LINES — collect every cell's segments per direction, then join across cells
 
-  terminals.forEach(cell => cell.draw(svg, layers, style))
+  const segments = { horizontal: [], vertical: [], diagonal: [], antiDiagonal: [] }
+
+  terminals.forEach(cell => {
+    const lines = cell.lines()
+    Object.keys(lines).forEach(direction => segments[direction].push(...lines[direction]))
+  })
+
+
+  // DRAWING — one path per continuous line
+
+  Object.entries(segments).forEach(([direction, segs]) => {
+    joinSegments(segs).forEach(pts => {
+      const d = new Path(pts).buildPolygon(false)
+      layers[direction].append(svg.path(d, 'none', style.colors[direction], style.penW))
+    })
+  })
 
   if (c.showTrim) svg.drawTrimBox()
 }
