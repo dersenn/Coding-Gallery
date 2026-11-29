@@ -4,6 +4,7 @@ import type {
   ProjectDefinition,
   ProjectSketchDefinition
 } from '~/types/project'
+import { PRESETS } from './lib/texture-presets.js'
 
 const GRID_LATTICE_CONTROLS: ProjectControlDefinition[] = [
   {
@@ -105,6 +106,45 @@ const PATCHWORK_LINES_CONTROLS: ProjectControlDefinition[] = [
   }
 ]
 
+const TEXTURE_SHEET_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'sheet',
+    label: 'Sheet',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      {
+        key: 'focus',
+        label: 'Focus',
+        type: 'select',
+        default: 'all',
+        options: [
+          { label: 'All presets', value: 'all' },
+          ...PRESETS.map(p => ({ label: p.label, value: p.id })),
+        ]
+      },
+      { key: 'cols', label: 'Squares across', type: 'slider', default: 6, min: 2, max: 10, step: 1 },
+      { key: 'gutterMm', label: 'Gutter (mm)', type: 'slider', default: 5, min: 1, max: 15, step: 0.5 },
+      { key: 'showLabels', label: 'Labels', type: 'toggle', default: true },
+      { key: 'showFrames', label: 'Frames', type: 'toggle', default: false },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+  {
+    id: 'texture',
+    label: 'Texture',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'scale', label: 'Scale', type: 'slider', default: 1, min: 0.4, max: 3, step: 0.05 },
+      { key: 'organic', label: 'Organic', type: 'slider', default: 1, min: 0, max: 3, step: 0.05 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 1.5, step: 0.05 },
+    ]
+  }
+]
+
 const metadata = {
   "id": "on-lines",
   "title": "On Lines",
@@ -152,6 +192,18 @@ const SKETCHES: ProjectSketchDefinition[] = [
     },
     module: './sketches/patchwork-lines-svg.js',
     controls: PATCHWORK_LINES_CONTROLS,
+    actions: SVG_ACTIONS,
+  },
+  {
+    id: 'texture-sheet-svg',
+    label: 'Texture Sheet (SVG)',
+    technique: 'svg',
+    container: {
+      print: { width: 210, height: 297, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/texture-sheet-svg.js',
+    controls: TEXTURE_SHEET_CONTROLS,
     actions: SVG_ACTIONS,
   },
 ]
