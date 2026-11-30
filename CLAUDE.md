@@ -63,9 +63,9 @@ export function draw(context) {
   const { v, rnd, rndInt } = shortcuts(utils)
   if (!canvas) return
 
-  const { mm, pt } = canvas.print
+  const { mm, pt, trimWidth, trimHeight } = canvas.print
 
-  const border = { top: mm(12), right: mm(12), bottom: mm(18), left: mm(12) }
+  const border = canvas.print.margin   // declared in config, overridable in the Paper panel
   // other local settings / constants
 
   // GRID
@@ -83,6 +83,18 @@ export function draw(context) {
 - `controls: c` alias; read controls directly as `c.key`.
 - `mm()` / `pt()` only exist via `canvas.print` / `svg.print`, i.e. inside
   `draw()`. Anything in physical units is computed there and passed in.
+
+### Paper size and margins
+
+The paper is **not** fixed by the sketch: every print sketch gets a Paper group in the
+control panel (format A6–A3, landscape, custom size, margins), which rebuilds the
+runtime. See `docs/PAPER_OVERRIDE.md`.
+
+- Declare defaults in the sketch's `container.print`, including
+  `margin: [top, right, bottom, left]` (config unit).
+- Size the layout from `print.trimWidth` / `trimHeight` and `print.margin`, never from
+  hardcoded page dimensions or hardcoded border values.
+- Keys starting with `paper` are reserved for the framework.
 
 ### Build, then draw
 
@@ -141,7 +153,7 @@ class MyCell extends GridCell {
 - Retained-mode DOM. `draw()` receives `svg`. `svg.stage.replaceChildren()`
   runs automatically before each draw.
 - Print/plotter sketches use a print contract with `dpi: 25.4, target: 'svg'`
-  → 1 viewBox unit = 1 mm.
+  → 1 viewBox unit = 1 mm. Declare `margin` there; read it as `svg.print.margin`.
 - Plotter output: strokes only, no fills. Paper colour via
   `svg.stage.style.background`, never a background `<rect>` (it would be
   plotted). One `<g>` per pen (`id="pen-1"`), sub-groups as needed.
@@ -219,6 +231,8 @@ utils/
   cell.ts                   — Cell base (tl/tr/bl/br/center)
   canvas.ts                 — Canvas utility class
   svg.ts                    — SVG utility class
+  print.ts                  — print contract (mm/pt converters, trim, bleed, margin)
+  paper.ts                  — Paper panel: format presets, paperControls(), resolvePaperPrint()
   download.ts               — export metadata (buildExportMetadata), SVG serialisation
   png.ts                    — PNG chunks: pHYs DPI + iTXt export metadata (write/read)
 

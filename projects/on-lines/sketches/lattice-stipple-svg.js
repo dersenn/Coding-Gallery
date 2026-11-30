@@ -184,12 +184,7 @@ export function draw(context) {
 
   const { mm, trimWidth, trimHeight } = svg.print
 
-  const border = {
-    top: mm(12),
-    right: mm(12),
-    bottom: mm(18),
-    left: mm(12),
-  }
+  const border = svg.print.margin
 
   // PENS — black + one colour
   const pens = [
@@ -200,7 +195,7 @@ export function draw(context) {
   const style = {
     colors: Object.fromEntries(pens.map(p => [p.id, p.color])),
     penW: mm(c.penMm),
-    dotR: mm(c.penMm) / 2, // dot ≈ 2 × pen wide, see textures.js dot()
+    dotR: mm(c.dotRMm), // tiny circle = a tap; the mark size comes from the pen/brush
   }
 
 

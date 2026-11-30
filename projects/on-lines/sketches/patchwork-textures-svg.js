@@ -132,12 +132,7 @@ export function draw(context) {
 
   const { mm, trimWidth, trimHeight } = svg.print
 
-  const border = {
-    top: mm(12),
-    right: mm(12),
-    bottom: mm(18),
-    left: mm(12),
-  }
+  const border = svg.print.margin
 
   // PENS — top-level layers; BANDS refer to them by id
   const pens = [

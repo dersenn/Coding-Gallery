@@ -8,6 +8,9 @@ import type {
 import { shortcuts } from '~/utils/shortcuts'
 import type { DownloadControlValues } from '~/utils/download'
 import { resolveContainer, resolveInnerFrame } from '~/utils/container'
+import type { ContainerConfig } from '~/utils/container'
+import type { PrintContractConfig } from '~/utils/print'
+import { resolvePaperPrint } from '~/utils/paper'
 import { singleActiveSketchManager, type SingleActiveSketchDefinition } from '~/runtime/sketchRuntime'
 import { createSvgSketchRuntime } from '~/runtime/sketchRuntime.svg'
 import { createCanvas2dSketchRuntime } from '~/runtime/sketchRuntime.canvas2d'
@@ -69,10 +72,21 @@ export async function initFromProjectDefinition(
   const loadedLayerModules = new Map<string, LayerModule>()
   const layerById = new Map(sketches.map((sketch) => [sketch.id, sketch]))
 
+  // PAPER
+  // Print sketches get their own mutable container config. draw() rewrites its `print`
+  // from the Paper controls and remounts the runtime when the result changes.
+  const printLayers = new Map<string, { declared: PrintContractConfig, canvas: ContainerConfig }>()
+  sketches.forEach((sketch) => {
+    if (typeof sketch.container === 'object' && sketch.container.print) {
+      printLayers.set(sketch.id, { declared: sketch.container.print, canvas: { ...sketch.container } })
+    }
+  })
+  let mountedPrintKey: string | null = null
+
   const layerDefinitions: SingleActiveSketchDefinition<string>[] = sketches.map((sketch) => ({
     id: sketch.id,
     technique: resolveTechniqueFromLayer(sketch),
-    canvas: sketch.container ?? 'full',
+    canvas: printLayers.get(sketch.id)?.canvas ?? sketch.container ?? 'full',
     createRuntime: ({ parent, width: layerWidth, height: layerHeight }) => {
       const frame = { x: 0, y: 0, width: layerWidth, height: layerHeight }
       const drawWithModule = (
@@ -98,13 +112,12 @@ export async function initFromProjectDefinition(
       }
 
       if (sketch.technique === 'svg') {
-        const containerConfig = typeof sketch.container === 'object' ? sketch.container : undefined
         return createSvgSketchRuntime({
           parent,
           width: layerWidth,
           height: layerHeight,
           runtimeName: `${definition.id}-${sketch.id}`,
-          print: containerConfig?.print,
+          print: printLayers.get(sketch.id)?.canvas.print,
           onDraw: (svg) => {
             drawWithModule(svg)
           }
@@ -112,7 +125,6 @@ export async function initFromProjectDefinition(
       }
 
       if (sketch.technique === 'canvas2d') {
-        const containerConfig = typeof sketch.container === 'object' ? sketch.container : undefined
         let canvasEl: HTMLElement | null = null
         const loopManager = createLoopManager(
           () => canvasEl?.isConnected ?? true,
@@ -123,7 +135,7 @@ export async function initFromProjectDefinition(
           width: layerWidth,
           height: layerHeight,
           runtimeName: `${definition.id}-${sketch.id}`,
-          print: containerConfig?.print,
+          print: printLayers.get(sketch.id)?.canvas.print,
           onDraw: (canvas) => {
             canvasEl = canvas.el
             const augmentedRuntime = runtime ? { ...runtime, loop: loopManager.register } : undefined
@@ -214,6 +226,17 @@ export async function initFromProjectDefinition(
     const pref = activeSketch?.prefersTheme ?? definition.prefersTheme ?? 'dark'
     Object.assign(theme, resolveTheme(definition.theme, pref))
     layerManager.setActiveLayer(controlState.activeSketch)
+
+    const printLayer = printLayers.get(controlState.activeSketch)
+    if (printLayer) {
+      printLayer.canvas.print = resolvePaperPrint(printLayer.declared, controlState)
+      const printKey = `${controlState.activeSketch}:${JSON.stringify(printLayer.canvas.print)}`
+      if (printKey !== mountedPrintKey) {
+        mountedPrintKey = printKey
+        layerManager.remount()
+      }
+    }
+
     if (activeSketch?.technique !== 'p5') {
       utils.seed.reset()
     }

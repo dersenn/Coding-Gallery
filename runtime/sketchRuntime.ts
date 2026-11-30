@@ -52,6 +52,8 @@ export interface SingleActiveSketchManagerArgs<LayerId extends string> {
 export interface SingleActiveSketchManager<LayerId extends string> {
   setActiveLayer: (id: LayerId) => void
   draw: () => void
+  /** Destroy and recreate the active runtime (e.g. after its container/print config changed). */
+  remount: () => void
   exportActiveSvg: (seed: string | number, controls?: DownloadControlValues) => void
   exportActivePng: (seed: string | number, controls?: DownloadControlValues) => void
   destroy: () => void
@@ -316,6 +318,9 @@ export function singleActiveSketchManager<LayerId extends string>(
     draw: () => {
       mountActiveIfNeeded()
       activeRuntime?.draw()
+    },
+    remount: () => {
+      mountActiveIfNeeded(true)
     },
     exportActiveSvg: (seed, controls) => {
       activeRuntime?.exportSvg?.(seed, controls)

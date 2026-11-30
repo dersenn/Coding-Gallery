@@ -235,10 +235,13 @@ export const useControls = () => {
     }
   }
 
+  // Active sketch first: sketches may share a key with different ranges (e.g. penMm).
   const resolveControlByKey = (key: string): ControlDefinition | undefined => {
     const { sharedLeaf, layerLeafById } = flattenScopedSchema()
+    const activeSketchId = resolveScopedActiveLayer()
     return (
       sharedLeaf.find((c) => c.key === key) ??
+      (activeSketchId ? layerLeafById[activeSketchId]?.find((c) => c.key === key) : undefined) ??
       Object.values(layerLeafById).flat().find((c) => c.key === key)
     )
   }

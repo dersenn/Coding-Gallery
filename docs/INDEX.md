@@ -18,6 +18,7 @@ Status labels: `[IMPLEMENTED]` — current behaviour; `[PARTIAL]` — phases 1+2
 - Extending GridCell per sketch (factory pattern): `GRID_CELL_EXTENSION.md` `[IMPLEMENTED]`
 - Sketch runtime helper pattern (single-active sketch, multi-technique): `SKETCH_RUNTIME_MANAGER.md` `[IMPLEMENTED]`
 - Container sizing and layout: `CONTAINER_UTILITY.md` `[IMPLEMENTED]`
+- Paper override (format, orientation, margins per print sketch, from the control panel): `PAPER_OVERRIDE.md` `[IMPLEMENTED]`
 - Lightweight canvas drawing API: `CANVAS_DRAWING_UTILITY.md` `[IMPLEMENTED]`
 - Programmatic control overrides from a sketch (`context.setControls`): `FEATURE_SET_CONTROLS.md` `[IMPLEMENTED]`
 - Control randomisation (global button, group-scoped button, per-item locking): `CONTROL_RANDOMISATION.md` `[IMPLEMENTED]`

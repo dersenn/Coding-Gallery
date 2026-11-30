@@ -3,12 +3,24 @@ const PT_PER_INCH = 72
 
 export type PrintUnit = 'mm' | 'pt' | 'in'
 
+/** Uniform value or [top, right, bottom, left], in the config's unit. */
+export type PrintMarginConfig = number | [number, number, number, number]
+
+export interface PrintMargin {
+  top:    number
+  right:  number
+  bottom: number
+  left:   number
+}
+
 export interface PrintContractConfig {
   width:  number
   height: number
   unit?:  PrintUnit
   dpi?:   number
   bleed?: number
+  /** Page margins, inside the trim. Declaring this also adds margin fields to the Paper panel. */
+  margin?: PrintMarginConfig
   target?: 'canvas' | 'svg'   // default 'canvas'
 }
 
@@ -31,6 +43,8 @@ export interface PrintContract {
   // measurements
   bleedPx: number
   bleedMM: number
+  /** Page margins in logical units (mm for svg, px for canvas). All 0 if not declared. */
+  margin: PrintMargin
   widthMM:  number
   heightMM: number
   svgViewBox: string
@@ -43,7 +57,7 @@ export interface PrintContract {
   drawTrimBox: (ctx: CanvasRenderingContext2D, options?: TrimBoxOptions) => void
 }
 
-function toMM(v: number, unit: PrintUnit): number {
+export function toMM(v: number, unit: PrintUnit): number {
   if (unit === 'mm') return v
   if (unit === 'in') return v * MM_PER_INCH
   return v / PT_PER_INCH * MM_PER_INCH   // 'pt'
@@ -62,7 +76,7 @@ export function printUnits(dpi: number) {
 }
 
 export function createPrintContract(config: PrintContractConfig): PrintContract {
-  const { width, height, unit = 'mm', dpi = 300, bleed = 0, target = 'canvas' } = config
+  const { width, height, unit = 'mm', dpi = 300, bleed = 0, margin = 0, target = 'canvas' } = config
   const unitDpi = target === 'svg' ? MM_PER_INCH : dpi   // 25.4 makes mm(v)===v
   const wMM  = toMM(width,  unit)
   const hMM  = toMM(height, unit)
@@ -76,7 +90,8 @@ export function createPrintContract(config: PrintContractConfig): PrintContract 
   const tw = cw - bPx * 2
   const th = ch - bPx * 2
   const units = printUnits(unitDpi)
-
+  const [mt, mr, mb, ml] = (typeof margin === 'number' ? [margin, margin, margin, margin] : margin)
+    .map((v) => units.mm(toMM(v, unit)))
 
   return {
     ...units,
@@ -84,6 +99,7 @@ export function createPrintContract(config: PrintContractConfig): PrintContract 
     trimWidth: tw,   trimHeight: th,
     trimX: bPx,      trimY: bPx,
     bleedPx: bPx,    bleedMM: bMM,
+    margin: { top: mt!, right: mr!, bottom: mb!, left: ml! },
     widthMM: wMM,    heightMM: hMM,
     svgViewBox: `-${bPx} -${bPx} ${cw} ${ch}`,
     dpi,

@@ -13,6 +13,8 @@ export interface ControlOptionDefinition {
   label: string
   value: string | number
   swatch?: string
+  /** Select only: picking this option in the panel also sets these controls (e.g. preset values). */
+  sets?: Record<string, ControlValue>
 }
 
 export interface ConditionalVisibilityDefinition {

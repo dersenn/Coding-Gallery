@@ -135,7 +135,7 @@
             <select
               v-else-if="control.type === 'select'"
               :value="controlValues[control.key]"
-              @change="updateSelectControlValue(control.key, ($event.target as HTMLSelectElement).value)"
+              @change="updateSelectControlValue(control, ($event.target as HTMLSelectElement).value)"
               class="control-input-surface w-full px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-foreground font-medium"
             >
               <option
@@ -722,15 +722,20 @@ const removeColorListValue = (control: ColorListControlDefinition, index: number
   updateControl(control.key, next)
 }
 
-const updateSelectControlValue = (key: string, value: string) => {
+const updateSelectControlValue = (control: SelectControlDefinition, value: string) => {
+  const key = control.key
   const current = controlValues.value[key]
-  if (typeof current === 'number') {
-    const parsed = Number.parseFloat(value)
-    updateControl(key, Number.isFinite(parsed) ? parsed : current)
+  const parsed = Number.parseFloat(value)
+  const next = typeof current === 'number' ? (Number.isFinite(parsed) ? parsed : current) : value
+
+  // Options can carry values for other controls (e.g. paper presets → margins)
+  const sets = control.options.find((option) => String(option.value) === value)?.sets
+  if (sets) {
+    batchUpdateControls([{ key, value: next }, ...Object.entries(sets).map(([k, v]) => ({ key: k, value: v }))])
     return
   }
 
-  updateControl(key, value)
+  updateControl(key, next)
 }
 </script>
 

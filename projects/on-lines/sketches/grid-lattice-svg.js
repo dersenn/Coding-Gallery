@@ -111,7 +111,7 @@ export function draw(context) {
   const { v, vMid, simplex2, noiseField } = shortcuts(utils)
   const { mm, trimWidth, trimHeight } = svg.print
 
-  const border = { top: mm(12), right: mm(12), bottom: mm(18), left: mm(12) }
+  const border = svg.print.margin
 
   const fbm2 = noiseField(simplex2, {
     frequency: c.warpScale,

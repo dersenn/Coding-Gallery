@@ -38,7 +38,7 @@ const GRID_LATTICE_CONTROLS: ProjectControlDefinition[] = [
         ]
       },
       { key: 'noiseGate', label: 'Noise gate', type: 'slider', default: 0, min: 0, max: 1, step: 0.01 },
-      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 1.5, step: 0.05 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 8, step: 0.05 },
       { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
     ]
   },
@@ -189,9 +189,9 @@ const LATTICE_STIPPLE_CONTROLS: ProjectControlDefinition[] = [
     collapsible: true,
     defaultOpen: true,
     controls: [
-      { key: 'cols', label: 'Cols', type: 'slider', default: 10, min: 2, max: 60, step: 1 },
-      { key: 'rows', label: 'Rows', type: 'slider', default: 14, min: 2, max: 90, step: 1 },
-      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 1.5, step: 0.05 },
+      { key: 'cols', label: 'Cols', type: 'slider', default: 10, min: 1, max: 60, step: 1 },
+      { key: 'rows', label: 'Rows', type: 'slider', default: 14, min: 1, max: 90, step: 1 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 5.5, min: 0.05, max: 8, step: 0.05 },
       { key: 'showLattice', label: 'Lattice lines', type: 'toggle', default: false },
       { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
     ]
@@ -203,7 +203,8 @@ const LATTICE_STIPPLE_CONTROLS: ProjectControlDefinition[] = [
     collapsible: true,
     defaultOpen: true,
     controls: [
-      { key: 'dotSpacingMm', label: 'Dot spacing (mm)', type: 'slider', default: 0.8, min: 0.3, max: 3, step: 0.05 },
+      { key: 'dotSpacingMm', label: 'Dot spacing (mm)', type: 'slider', default: 7, min: 0.3, max: 20, step: 0.1 },
+      { key: 'dotRMm', label: 'Dot radius (mm)', type: 'slider', default: 0.15, min: 0.05, max: 3, step: 0.05 },
       { key: 'densityMin', label: 'Density min', type: 'slider', default: 0, min: 0, max: 1, step: 0.01 },
       { key: 'densityMax', label: 'Density max', type: 'slider', default: 0.9, min: 0, max: 1, step: 0.01 },
       { key: 'contrast', label: 'Contrast', type: 'slider', default: 1, min: 0.1, max: 5, step: 0.1, randomize: true },
@@ -283,7 +284,7 @@ const LATTICE_MOIRE_CONTROLS: ProjectControlDefinition[] = [
       },
       { key: 'cols', label: 'Cols', type: 'slider', default: 60, min: 2, max: 360, step: 1 },
       { key: 'rows', label: 'Rows', type: 'slider', default: 100, min: 2, max: 360, step: 1 },
-      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 1, min: 0.05, max: 2, step: 0.05 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 1, min: 0.05, max: 8, step: 0.05 },
       { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
     ]
   },
@@ -363,7 +364,7 @@ const SKETCHES: ProjectSketchDefinition[] = [
     technique: 'svg',
     container: {
       // dpi 25.4 + target svg → 1 viewBox unit = 1 mm
-      print: { width: 210, height: 297, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
+      print: { width: 210, height: 297, unit: 'mm', dpi: 25.4, bleed: 0, margin: [12, 12, 18, 12], target: 'svg' },
       padding: '3vmin',
     },
     module: './sketches/grid-lattice-svg.js',
@@ -376,7 +377,7 @@ const SKETCHES: ProjectSketchDefinition[] = [
     label: 'Lattice Moiré',
     technique: 'svg',
     container: {
-      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
+      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, margin: [12, 12, 18, 12], target: 'svg' },
       padding: '3vmin',
     },
     module: './sketches/lattice-moire-svg.js',
@@ -388,7 +389,7 @@ const SKETCHES: ProjectSketchDefinition[] = [
     label: 'Lattice Stipple',
     technique: 'svg',
     container: {
-      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
+      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, margin: [12, 12, 18, 12], target: 'svg' },
       padding: '3vmin',
     },
     module: './sketches/lattice-stipple-svg.js',
@@ -400,7 +401,7 @@ const SKETCHES: ProjectSketchDefinition[] = [
     label: 'Patchwork Lines',
     technique: 'svg',
     container: {
-      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
+      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, margin: [12, 12, 18, 12], target: 'svg' },
       padding: '3vmin',
     },
     module: './sketches/patchwork-lines-svg.js',
@@ -412,7 +413,7 @@ const SKETCHES: ProjectSketchDefinition[] = [
     label: 'Patchwork Textures',
     technique: 'svg',
     container: {
-      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
+      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, margin: [12, 12, 18, 12], target: 'svg' },
       padding: '3vmin',
     },
     module: './sketches/patchwork-textures-svg.js',
@@ -424,7 +425,7 @@ const SKETCHES: ProjectSketchDefinition[] = [
     label: 'Texture Sheet',
     technique: 'svg',
     container: {
-      print: { width: 210, height: 297, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
+      print: { width: 210, height: 297, unit: 'mm', dpi: 25.4, bleed: 0, margin: [12, 12, 18, 12], target: 'svg' },
       padding: '3vmin',
     },
     module: './sketches/texture-sheet-svg.js',
@@ -436,7 +437,7 @@ const SKETCHES: ProjectSketchDefinition[] = [
     label: 'Terrazzo Outlines',
     technique: 'svg',
     container: {
-      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
+      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, margin: [12, 12, 18, 12], target: 'svg' },
       padding: '3vmin',
     },
     module: './sketches/terrazzo-outlines-svg.js',

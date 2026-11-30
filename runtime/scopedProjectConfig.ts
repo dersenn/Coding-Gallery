@@ -9,6 +9,7 @@ import type {
   ScopedProjectControls,
   SelectControlDefinition
 } from '~/types/project'
+import { paperControls } from '~/utils/paper'
 
 interface NormalizeScopedProjectConfigResult {
   controls: ScopedProjectControls
@@ -80,7 +81,11 @@ export const normalizeScopedProjectConfig = (
   const bySketchActions: ScopedProjectActions['bySketch'] = {}
 
   ;(definition.sketches ?? []).forEach((sketch) => {
-    bySketchControls[sketch.id] = [...(sketch.controls ?? [])]
+    const print = typeof sketch.container === 'object' ? sketch.container.print : undefined
+    bySketchControls[sketch.id] = [
+      ...(print ? [paperControls(print)] : []),
+      ...(sketch.controls ?? [])
+    ]
     bySketchActions[sketch.id] = [...(sketch.actions ?? [])]
   })
 
