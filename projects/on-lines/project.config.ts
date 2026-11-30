@@ -300,10 +300,10 @@ const TERRAZZO_OUTLINES_CONTROLS: ProjectControlDefinition[] = [
     defaultOpen: true,
     controls: [
       { key: 'count', label: 'Count (attempts)', type: 'slider', default: 1500, min: 50, max: 6000, step: 50 },
-      { key: 'sizeMin', label: 'Size min (mm)', type: 'slider', default: 1.2, min: 0.5, max: 10, step: 0.1, randomize: true },
-      { key: 'sizeMax', label: 'Size max (mm)', type: 'slider', default: 20, min: 2, max: 60, step: 0.5, randomize: true },
-      { key: 'sizeBias', label: 'Size bias (small ↔)', type: 'slider', default: 3, min: 0.5, max: 8, step: 0.1, randomize: true },
-      { key: 'gapMm', label: 'Gap (mm)', type: 'slider', default: 0.6, min: 0, max: 5, step: 0.05, randomize: true },
+      { key: 'sizeMin', label: 'Size min (mm)', type: 'slider', default: 1.5, min: 0.5, max: 10, step: 0.1, randomize: true },
+      { key: 'sizeMax', label: 'Size max (mm)', type: 'slider', default: 36, min: 2, max: 60, step: 0.5, randomize: true },
+      { key: 'sizeBias', label: 'Size bias (small ↔)', type: 'slider', default: 2.1, min: 0.5, max: 8, step: 0.1, randomize: true },
+      { key: 'gapMm', label: 'Gap (mm)', type: 'slider', default: 1.9, min: 0, max: 5, step: 0.05, randomize: true },
       { key: 'tries', label: 'Tries per stone', type: 'slider', default: 40, min: 1, max: 200, step: 1 },
     ]
   },
@@ -314,11 +314,11 @@ const TERRAZZO_OUTLINES_CONTROLS: ProjectControlDefinition[] = [
     collapsible: true,
     defaultOpen: true,
     controls: [
-      { key: 'pointsMin', label: 'Points min', type: 'slider', default: 5, min: 3, max: 20, step: 1, randomize: true },
-      { key: 'pointsMax', label: 'Points max', type: 'slider', default: 10, min: 3, max: 30, step: 1, randomize: true },
-      { key: 'rimMin', label: 'Rim min (0 = scattered)', type: 'slider', default: 0.6, min: 0, max: 1, step: 0.01, randomize: true },
-      { key: 'elongation', label: 'Elongation', type: 'slider', default: 0.55, min: 0, max: 0.95, step: 0.01, randomize: true },
-      { key: 'roundness', label: 'Roundness (0 = sharp)', type: 'slider', default: 0, min: 0, max: 0.5, step: 0.01, randomize: true },
+      { key: 'pointsMin', label: 'Points min', type: 'slider', default: 6, min: 3, max: 20, step: 1, randomize: true },
+      { key: 'pointsMax', label: 'Points max', type: 'slider', default: 27, min: 3, max: 30, step: 1, randomize: true },
+      { key: 'rimMin', label: 'Rim min (0 = scattered)', type: 'slider', default: 1, min: 0, max: 1, step: 0.01, randomize: true },
+      { key: 'elongation', label: 'Elongation', type: 'slider', default: 0.69, min: 0, max: 0.95, step: 0.01, randomize: true },
+      { key: 'roundness', label: 'Roundness (0 = sharp)', type: 'slider', default: 0.13, min: 0, max: 0.5, step: 0.01, randomize: true },
     ]
   },
   {
@@ -328,7 +328,7 @@ const TERRAZZO_OUTLINES_CONTROLS: ProjectControlDefinition[] = [
     collapsible: true,
     defaultOpen: false,
     controls: [
-      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 1.5, step: 0.05 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.5, min: 0.05, max: 1.5, step: 0.05 },
       { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
     ]
   },
@@ -359,7 +359,7 @@ const SVG_ACTIONS: ProjectActionDefinition[] = [
 const SKETCHES: ProjectSketchDefinition[] = [
   {
     id: 'grid-lattice-svg',
-    label: 'Grid & Lattice (SVG)',
+    label: 'Grid & Lattice',
     technique: 'svg',
     container: {
       // dpi 25.4 + target svg → 1 viewBox unit = 1 mm
@@ -373,7 +373,7 @@ const SKETCHES: ProjectSketchDefinition[] = [
   },
   {
     id: 'lattice-moire-svg',
-    label: 'Lattice Moiré (SVG)',
+    label: 'Lattice Moiré',
     technique: 'svg',
     container: {
       print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
@@ -385,7 +385,7 @@ const SKETCHES: ProjectSketchDefinition[] = [
   },
   {
     id: 'lattice-stipple-svg',
-    label: 'Lattice Stipple (SVG)',
+    label: 'Lattice Stipple',
     technique: 'svg',
     container: {
       print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
@@ -397,7 +397,7 @@ const SKETCHES: ProjectSketchDefinition[] = [
   },
   {
     id: 'patchwork-lines-svg',
-    label: 'Patchwork Lines (SVG)',
+    label: 'Patchwork Lines',
     technique: 'svg',
     container: {
       print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
@@ -409,7 +409,7 @@ const SKETCHES: ProjectSketchDefinition[] = [
   },
   {
     id: 'patchwork-textures-svg',
-    label: 'Patchwork Textures (SVG)',
+    label: 'Patchwork Textures',
     technique: 'svg',
     container: {
       print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
@@ -421,7 +421,7 @@ const SKETCHES: ProjectSketchDefinition[] = [
   },
   {
     id: 'texture-sheet-svg',
-    label: 'Texture Sheet (SVG)',
+    label: 'Texture Sheet',
     technique: 'svg',
     container: {
       print: { width: 210, height: 297, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
@@ -433,7 +433,7 @@ const SKETCHES: ProjectSketchDefinition[] = [
   },
   {
     id: 'terrazzo-outlines-svg',
-    label: 'Terrazzo Outlines (SVG)',
+    label: 'Terrazzo Outlines',
     technique: 'svg',
     container: {
       print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, target: 'svg' },
