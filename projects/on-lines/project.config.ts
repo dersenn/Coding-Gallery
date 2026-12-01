@@ -38,6 +38,20 @@ const GRID_LATTICE_CONTROLS: ProjectControlDefinition[] = [
         ]
       },
       { key: 'noiseGate', label: 'Noise gate', type: 'slider', default: 0, min: 0, max: 1, step: 0.01 },
+      { key: 'occlude', label: 'Occlusion (hide folded-under lines)', type: 'toggle', default: false },
+      {
+        key: 'depth',
+        label: 'Stacking',
+        type: 'select',
+        default: 'auto',
+        visibleWhenSelectKey: 'occlude',
+        visibleWhenSelectValue: true,
+        options: [
+          { label: 'Auto (from warp scale X/Y)', value: 'auto' },
+          { label: 'Rows (like canvas)', value: 'rows' },
+          { label: 'Columns', value: 'cols' },
+        ]
+      },
       { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 8, step: 0.05 },
       { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
     ]
@@ -346,6 +360,52 @@ const TERRAZZO_CONTROLS: ProjectControlDefinition[] = [
   },
 ]
 
+const WATER_LINES_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'lines',
+    label: 'Lines',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'rows', label: 'Lines (rows)', type: 'slider', default: 90, min: 10, max: 300, step: 1 },
+      { key: 'cols', label: 'Steps per line (cols)', type: 'slider', default: 120, min: 10, max: 400, step: 1 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 2, step: 0.05 },
+      { key: 'overprint', label: 'Simulate overprint', type: 'toggle', default: true },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+  {
+    id: 'noise',
+    label: 'Noise (colour + warp)',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'scale', label: 'Scale (1/mm)', type: 'slider', default: 0.03, min: 0.002, max: 0.2, step: 0.001, randomize: true },
+      { key: 'stretchX', label: 'Stretch X', type: 'slider', default: 0.2, min: 0.05, max: 5, step: 0.05, randomize: true },
+      { key: 'stretchY', label: 'Stretch Y', type: 'slider', default: 1, min: 0.05, max: 5, step: 0.05, randomize: true },
+      { key: 'contrast', label: 'Contrast', type: 'slider', default: 1, min: 0.1, max: 5, step: 0.1, randomize: true },
+      { key: 'octaves', label: 'Octaves', type: 'slider', default: 2, min: 1, max: 6, step: 1, randomize: true },
+      { key: 'lacunarity', label: 'Lacunarity', type: 'slider', default: 2.0, min: 1.2, max: 4.0, step: 0.1, visibleWhenSelectKey: 'octaves', visibleWhenSelectValues: [2, 3, 4, 5, 6] },
+      { key: 'persistence', label: 'Persistence', type: 'slider', default: 0.5, min: 0.1, max: 0.95, step: 0.05, visibleWhenSelectKey: 'octaves', visibleWhenSelectValues: [2, 3, 4, 5, 6] },
+    ]
+  },
+  {
+    id: 'warp',
+    label: 'Warp',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'warpAmpMm', label: 'Warp amp (mm)', type: 'slider', default: 1.5, min: 0, max: 30, step: 0.1 },
+      { key: 'penOffset', label: 'Pen offset (noise)', type: 'slider', default: 15, min: 0, max: 300, step: 1 },
+      { key: 'pinEdges', label: 'Pin edges', type: 'toggle', default: false },
+      { key: 'pinFalloff', label: 'Pin falloff', type: 'slider', default: 20, min: 0, max: 80, step: 1, visibleWhenSelectKey: 'pinEdges', visibleWhenSelectValue: true },
+    ]
+  },
+]
+
 const metadata = {
   "id": "on-lines",
   "title": "On Lines",
@@ -382,6 +442,18 @@ const SKETCHES: ProjectSketchDefinition[] = [
     controls: GRID_LATTICE_CONTROLS,
     actions: SVG_ACTIONS,
     defaultActive: true,
+  },
+  {
+    id: 'water-lines-svg',
+    label: 'Water Lines',
+    technique: 'svg',
+    container: {
+      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, margin: [12, 12, 18, 12], target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/water-lines-svg.js',
+    controls: WATER_LINES_CONTROLS,
+    actions: SVG_ACTIONS,
   },
   {
     id: 'lattice-moire-svg',

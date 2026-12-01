@@ -1,48 +1,29 @@
 # Grid & Lattice (SVG) — refactor to current sketch standards
 
-Status: `candidate` — deferred, not started.
+Status: `done` (2026-12-01)
 
-`projects/on-lines/sketches/grid-lattice-svg.js` predates the CLAUDE.md
-cleanup and doesn't follow the patterns in `patchwork-lines-svg.js` /
-`lattice-moire-svg.js`. Bring it in line **without changing output**
-(same lattice, same line modes, same noise gate behaviour).
-
-Use `lattice-moire-svg.js` as the template: it is essentially this sketch
-restructured, for two lattices and H/V lines only.
-
-## Deviations to fix
-
-1. **No `MyGrid` / `MyCell`.** Lattice build/warp are module-level functions
-   (`buildLattice`, `warpLattice`, `pinWeight`). Move build/warp/geometry
-   into `MyGrid` methods (as in `grid-lattice-1.js` / `lattice-moire-svg.js`);
-   `pinWeight` can stay a module-level pure helper.
-2. **Own path serialiser.** `toD()` duplicates `new Path(pts).buildPolygon(false)`.
-3. **Inline group creation.** Pen group built with `createElementNS` in
-   `draw()`; use the local `group()` helper (or `svg.group` once
-   `svg-group-helper` lands — see UTILITY_GAP_BACKLOG).
-4. **Defensive coercion / fallbacks** (CLAUDE.md "What to avoid"):
-   `{...}[c.lineMode]?.() ?? []`, `Math.max(1, Math.floor(c.octaves))`,
-   `if (!svg?.print)` → `if (!svg)`.
-5. **No `draw()` sections.** Add uppercase section comments
-   (GRID / WARPING LATTICE / LINES / DRAWING); drop the module-level
-   `// --- lattice ---` style headers.
-6. **Noise gate at draw time.** Currently sampled per segment inside
-   `gateStrand()`. Sample into cells first (`cell.noise = cell.noiseSample(...)`),
-   then filter cell segments and join with `joinSegments()`.
-
-## Line modes to preserve
-
-- `mid` — vertical lines through cell midpoints (ct → cb)
-- `rows` / `cols` — lattice edge lines (horizontal / vertical)
-- `grid` — rows + cols
-
-Edge modes (`rows`, `cols`, `grid`) need rows+1 / cols+1 lines, so cells
-alone don't cover the last edge: either emit top/left edges per cell plus
-bottom/right edges for the last row/col, or keep strands from the lattice
-directly — pick whichever reads simpler.
-
-## Validation
-
-- Compare SVG output before/after with the same seed + controls (path count
-  and visual diff) for each line mode, with and without noise gate and pinning.
-- `npx vue-tsc --noEmit`
+Outcome:
+- Points 1–6 done; structure now mirrors `lattice-moire-svg.js`. Edge modes emit
+  per-cell top/left edges plus bottom/right for the last row/col
+  (`cell.edgeFlags()`), tagged `h` / `v` and joined per direction.
+- Verified against the old version (same seed, A4, all four modes, gate 0 / 0.5,
+  pin on/off): identical geometry everywhere except **edge modes with gate > 0**,
+  where the gate now uses cell-centre noise instead of per-segment midpoint
+  noise (a consequence of point 6; a cell's top + left edge now drop together).
+  `mid` is identical in all cases (its segment midpoint *is* the cell centre).
+- Added: `occlude` toggle (default off) — hidden-line pass in `MyGrid.occlude()`,
+  painter's order like the canvas fills. Local `joinSegments()` hardened for
+  shared start points / loops that occlusion produces in dense folds.
+- Added: `depth` select (visible with occlusion): `auto` (default), `rows`,
+  `cols`. With occlusion every cell draws its full outline and lines carry an
+  edge id, so a shared edge keeps only the upper copy (no open cells when a
+  third cell covers the owner's edge).
+- Stacking findings: order must run *along* the folds. Stacked across them, the
+  two layers of a fold sit ~1 row apart and their order flips row by row →
+  dashed crease lines (user export seed e81b58f4, 139×309, warpScaleY 0.2:
+  1441 pieces < 1 mm with rows, 52 with cols). Warp stretched in y folds
+  columns, stretched in x folds rows → `auto` = cols if warpScaleX ≥
+  warpScaleY. Isotropic: about even. Tried and dropped: cell-noise depth,
+  warped-y sort, diagonal (row + col) — all shard more.
+- Open: residual dashes on the crease line itself (the line runs along the
+  fold, layer order there is genuinely ambiguous); short bits at pinned edges.

@@ -61,7 +61,7 @@ Central list of reusable utility candidates discovered during sketch migrations.
 - ID: `path-hit-testing`
   - Status: `candidate`
   - Need: reusable Vec/Vec collision predicates for irregular vector shapes represented as polyline/polygon point sets.
-  - Seen in: follow-up design discussion from `path-resampling` scope and blob collision use-cases.
+  - Seen in: follow-up design discussion from `path-resampling` scope and blob collision use-cases. Local implementations now in `projects/on-lines/sketches/grid-lattice-svg.js` (`insidePolygon` with edge epsilon, `crossing`, `distToSegment`, `clipOutside` = segment minus polygon, for hidden-line occlusion).
   - Notes:
     - Position in stack: consume `Vec[]` from `path-resampling` (or any polyline source), then run generic narrow-phase geometry checks.
     - Proposed API: `pointInPolygon(pt, poly, options?)`, `segmentsIntersect(a1, a2, b1, b2, options?)`, `polylineIntersectsPolyline(a, b, options?)`, `polygonIntersectsPolygon(a, b, options?)`.
@@ -230,15 +230,16 @@ Central list of reusable utility candidates discovered during sketch migrations.
   - Status: `candidate`
   - Priority: **medium**
   - Need: helper on the SVG utility to create a `<g id>` under a parent (default: stage), e.g. `svg.group(id, parent?)`, so pen layers and sub-groups don't need `createElementNS` boilerplate.
-  - Seen in: `projects/on-lines/sketches/patchwork-lines-svg.js`, `texture-sheet-svg.js`, `lattice-moire-svg.js` (identical local `group()`), `grid-lattice-svg.js` (inline `createElementNS`)
+  - Seen in: `projects/on-lines/sketches/patchwork-lines-svg.js`, `texture-sheet-svg.js`, `lattice-moire-svg.js`, `grid-lattice-svg.js`, `water-lines-svg.js` (identical local `group()`)
   - Notes: optionally accept shared pen attrs (stroke, stroke-width, fill none, round caps/joins) since every pen group sets the same five attributes.
 
 - ID: `join-segments`
   - Status: `candidate`
   - Priority: **medium**
   - Need: join same-direction segments `[a, b]` whose end meets another's start into continuous polylines (one path per line → no pen lift per cell).
-  - Seen in: `projects/on-lines/sketches/patchwork-lines-svg.js`, `lattice-moire-svg.js` (identical local `joinSegments()`)
+  - Seen in: `projects/on-lines/sketches/patchwork-lines-svg.js`, `lattice-moire-svg.js` (identical local `joinSegments()`), `grid-lattice-svg.js`, `water-lines-svg.js` (hardened variant)
   - Notes: current version keys points by `toFixed(3)` and assumes all segments of a direction run the same way. A general version might also join reversed segments, but keep the simple contract unless a sketch needs more.
+    - Known edge case in the patchwork/moiré copies: `byStart` is a plain Map, so two segments starting at the same key overwrite each other — one gets silently dropped if its start is also some segment's end — and a closed loop never terminates. The `grid-lattice-svg` copy fixes both (list per start key + `used` set + leftover pass); use that one if this gets extracted.
 
 ### SVG export
 
