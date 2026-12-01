@@ -19,7 +19,7 @@ import { shortcuts } from '~/utils/shortcuts'
 // on paper the pen decides). Add / remove pens here, then point BANDS at them.
 
 const PENS = [
-  { id: 'pen-1', color: 0 },
+  { id: 'pen-1', color: 4 },
   { id: 'pen-2', color: 1 },
   { id: 'pen-3', color: 2 },
 ]
@@ -34,9 +34,10 @@ const PENS = [
 // canvas version).
 
 const BANDS = [
-  { from: 0.00, to: 0.38, pen: 'pen-1' },
-  { from: 0.30, to: 0.64, pen: 'pen-2' }, // overlaps pen-1 0.30–0.38
-  { from: 0.56, to: 0.84, pen: 'pen-3' }, // overlaps pen-2 0.56–0.64
+  // 0.00 – 0.09 blank
+  { from: 0.09, to: 0.36, pen: 'pen-1' },
+  { from: 0.30, to: 0.45, pen: 'pen-2' }, // overlaps pen-1 0.30–0.38
+  { from: 0.54, to: 0.90, pen: 'pen-3' }, // overlaps pen-2 0.56–0.64
   // 0.84 – 1.00 blank
 ]
 

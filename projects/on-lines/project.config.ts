@@ -370,7 +370,7 @@ const WATER_LINES_CONTROLS: ProjectControlDefinition[] = [
     controls: [
       { key: 'rows', label: 'Lines (rows)', type: 'slider', default: 90, min: 10, max: 300, step: 1 },
       { key: 'cols', label: 'Steps per line (cols)', type: 'slider', default: 120, min: 10, max: 400, step: 1 },
-      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 2, step: 0.05 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 1.8, min: 0.05, max: 2, step: 0.05 },
       { key: 'overprint', label: 'Simulate overprint', type: 'toggle', default: true },
       { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
     ]
@@ -382,13 +382,13 @@ const WATER_LINES_CONTROLS: ProjectControlDefinition[] = [
     collapsible: true,
     defaultOpen: true,
     controls: [
-      { key: 'scale', label: 'Scale (1/mm)', type: 'slider', default: 0.03, min: 0.002, max: 0.2, step: 0.001, randomize: true },
-      { key: 'stretchX', label: 'Stretch X', type: 'slider', default: 0.2, min: 0.05, max: 5, step: 0.05, randomize: true },
-      { key: 'stretchY', label: 'Stretch Y', type: 'slider', default: 1, min: 0.05, max: 5, step: 0.05, randomize: true },
+      { key: 'scale', label: 'Scale (1/mm)', type: 'slider', default: 0.018, min: 0.002, max: 0.2, step: 0.001, randomize: true },
+      { key: 'stretchX', label: 'Stretch X', type: 'slider', default: 0.6, min: 0.05, max: 5, step: 0.05, randomize: true },
+      { key: 'stretchY', label: 'Stretch Y', type: 'slider', default: 1.8, min: 0.05, max: 5, step: 0.05, randomize: true },
       { key: 'contrast', label: 'Contrast', type: 'slider', default: 1, min: 0.1, max: 5, step: 0.1, randomize: true },
       { key: 'octaves', label: 'Octaves', type: 'slider', default: 2, min: 1, max: 6, step: 1, randomize: true },
       { key: 'lacunarity', label: 'Lacunarity', type: 'slider', default: 2.0, min: 1.2, max: 4.0, step: 0.1, visibleWhenSelectKey: 'octaves', visibleWhenSelectValues: [2, 3, 4, 5, 6] },
-      { key: 'persistence', label: 'Persistence', type: 'slider', default: 0.5, min: 0.1, max: 0.95, step: 0.05, visibleWhenSelectKey: 'octaves', visibleWhenSelectValues: [2, 3, 4, 5, 6] },
+      { key: 'persistence', label: 'Persistence', type: 'slider', default: 0.45, min: 0.1, max: 0.95, step: 0.05, visibleWhenSelectKey: 'octaves', visibleWhenSelectValues: [2, 3, 4, 5, 6] },
     ]
   },
   {
@@ -398,9 +398,9 @@ const WATER_LINES_CONTROLS: ProjectControlDefinition[] = [
     collapsible: true,
     defaultOpen: true,
     controls: [
-      { key: 'warpAmpMm', label: 'Warp amp (mm)', type: 'slider', default: 1.5, min: 0, max: 30, step: 0.1 },
-      { key: 'penOffset', label: 'Pen offset (noise)', type: 'slider', default: 15, min: 0, max: 300, step: 1 },
-      { key: 'pinEdges', label: 'Pin edges', type: 'toggle', default: false },
+      { key: 'warpAmpMm', label: 'Warp amp (mm)', type: 'slider', default: 2.4, min: 0, max: 30, step: 0.1 },
+      { key: 'penOffset', label: 'Pen offset (noise)', type: 'slider', default: 72, min: 0, max: 300, step: 1 },
+      { key: 'pinEdges', label: 'Pin edges', type: 'toggle', default: true },
       { key: 'pinFalloff', label: 'Pin falloff', type: 'slider', default: 20, min: 0, max: 80, step: 1, visibleWhenSelectKey: 'pinEdges', visibleWhenSelectValue: true },
     ]
   },
