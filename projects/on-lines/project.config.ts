@@ -292,7 +292,7 @@ const LATTICE_MOIRE_CONTROLS: ProjectControlDefinition[] = [
   latticeControls('b', 'Lattice B', { warpAmpMm: 3, offset: 1600 }),
 ]
 
-const TERRAZZO_OUTLINES_CONTROLS: ProjectControlDefinition[] = [
+const TERRAZZO_CONTROLS: ProjectControlDefinition[] = [
   {
     id: 'stones',
     label: 'Stones',
@@ -331,6 +331,17 @@ const TERRAZZO_OUTLINES_CONTROLS: ProjectControlDefinition[] = [
     controls: [
       { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.5, min: 0.05, max: 1.5, step: 0.05 },
       { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+  {
+    id: 'stripes',
+    label: 'Stripes (pen 2)',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'stripeDensity', label: 'Density (lines/cm)', type: 'slider', default: 8, min: 1, max: 40, step: 0.5 },
+      { key: 'stripePenMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 1.5, step: 0.05 },
     ]
   },
 ]
@@ -433,15 +444,15 @@ const SKETCHES: ProjectSketchDefinition[] = [
     actions: SVG_ACTIONS,
   },
   {
-    id: 'terrazzo-outlines-svg',
-    label: 'Terrazzo Outlines',
+    id: 'terrazzo',
+    label: 'Terrazzo',
     technique: 'svg',
     container: {
       print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, margin: [12, 12, 18, 12], target: 'svg' },
       padding: '3vmin',
     },
-    module: './sketches/terrazzo-outlines-svg.js',
-    controls: TERRAZZO_OUTLINES_CONTROLS,
+    module: './sketches/terrazzo.js',
+    controls: TERRAZZO_CONTROLS,
     actions: SVG_ACTIONS,
   },
 ]

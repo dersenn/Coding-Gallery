@@ -21,11 +21,11 @@ import { presetById } from '../lib/texture-presets.js'
 
 const BANDS = [
   { from: 0.00, to: 0.24, texture: 'dots-poisson', pen: 'pen-1' },
-  { from: 0.18, to: 0.36, texture: 'hatch-wobbly', pen: 'pen-1' },
-  { from: 0.30, to: 0.54, texture: 'rings-hand', pen: 'pen-2' }, // overlaps hatch 0.32–0.38
-  { from: 0.45, to: 0.72, texture: 'hatch-vertical', pen: 'pen-1' },
+  { from: 0.18, to: 0.36, texture: 'hatch-wobbly', pen: 'pen-2' },
+  { from: 0.30, to: 0.54, texture: 'rings-hand', pen: 'pen-1' }, // overlaps hatch 0.32–0.38
+  { from: 0.45, to: 0.72, texture: 'hatch-vertical', pen: 'pen-2' },
   // 0.72 – 0.82 blank
-  { from: 0.81, to: 1.00, texture: 'blobs-filled', pen: 'pen-2' },
+  { from: 0.81, to: 1.00, texture: 'blobs-filled', pen: 'pen-1' },
 ]
 
 /** [from, to), except a band ending at 1 also takes 1. */
