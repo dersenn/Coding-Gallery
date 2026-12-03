@@ -5,6 +5,7 @@ import type {
   ProjectSketchDefinition
 } from '~/types/project'
 import { PRESETS } from './lib/texture-presets.js'
+import { FONT_NAMES, fontLabel } from '~/lib/hershey/names.js'
 
 const GRID_LATTICE_CONTROLS: ProjectControlDefinition[] = [
   {
@@ -406,6 +407,65 @@ const WATER_LINES_CONTROLS: ProjectControlDefinition[] = [
   },
 ]
 
+const HERSHEY_SPECIMEN_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'type',
+    label: 'Type',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      {
+        key: 'mode',
+        label: 'Mode',
+        type: 'select',
+        default: 'specimen',
+        options: [
+          { label: 'Specimen (one font)', value: 'specimen' },
+          { label: 'Catalog (all fonts)', value: 'catalog' },
+        ]
+      },
+      {
+        key: 'font',
+        label: 'Font',
+        type: 'select',
+        default: 'EMSReadability',
+        visibleWhenSelectKey: 'mode',
+        visibleWhenSelectValue: 'specimen',
+        options: FONT_NAMES.map(name => ({ label: fontLabel(name), value: name })),
+      },
+      {
+        key: 'align',
+        label: 'Paragraph align',
+        type: 'select',
+        default: 'left',
+        visibleWhenSelectKey: 'mode',
+        visibleWhenSelectValue: 'specimen',
+        options: [
+          { label: 'Left', value: 'left' },
+          { label: 'Center', value: 'center' },
+          { label: 'Right', value: 'right' },
+        ]
+      },
+      { key: 'catalogSize', label: 'Size (mm, em)', type: 'slider', default: 4.2, min: 2, max: 8, step: 0.1, visibleWhenSelectKey: 'mode', visibleWhenSelectValue: 'catalog' },
+    ]
+  },
+  {
+    id: 'style',
+    label: 'Style (all text)',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'slant', label: 'Slant (°)', type: 'slider', default: 0, min: -20, max: 30, step: 1 },
+      { key: 'stretch', label: 'Stretch', type: 'slider', default: 1, min: 0.5, max: 2, step: 0.05 },
+      { key: 'tracking', label: 'Tracking (em)', type: 'slider', default: 0, min: -0.1, max: 0.5, step: 0.01 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 1.5, step: 0.05 },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+]
+
 const metadata = {
   "id": "on-lines",
   "title": "On Lines",
@@ -525,6 +585,18 @@ const SKETCHES: ProjectSketchDefinition[] = [
     },
     module: './sketches/terrazzo.js',
     controls: TERRAZZO_CONTROLS,
+    actions: SVG_ACTIONS,
+  },
+  {
+    id: 'hershey-specimen-svg',
+    label: 'Hershey Specimen',
+    technique: 'svg',
+    container: {
+      print: { width: 210, height: 297, unit: 'mm', dpi: 25.4, bleed: 0, margin: [15, 15, 18, 15], target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/hershey-specimen-svg.js',
+    controls: HERSHEY_SPECIMEN_CONTROLS,
     actions: SVG_ACTIONS,
   },
 ]

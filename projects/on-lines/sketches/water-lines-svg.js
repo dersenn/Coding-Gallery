@@ -19,9 +19,10 @@ import { shortcuts } from '~/utils/shortcuts'
 // on paper the pen decides). Add / remove pens here, then point BANDS at them.
 
 const PENS = [
-  { id: 'pen-1', color: 0 }, // light blue
-  { id: 'pen-2', color: 3 }, // green
-  { id: 'pen-3', color: 5 }, // dark blue
+  { id: 'pen-1', color: 4 }, // light blue
+  { id: 'pen-2', color: 3 }, // orange
+  { id: 'pen-3', color: 2 }, // dark blue
+  { id: 'pen-4', color: 1 }, // dark blue
 ]
 
 // BANDS — which pen goes where. Same technique as patchwork-textures-svg.
@@ -34,16 +35,12 @@ const PENS = [
 // canvas version).
 
 const BANDS = [
-  { from: 0.06, to: 0.12, pen: 'pen-2' },
-  { from: 0.09, to: 0.24, pen: 'pen-1' },
-  { from: 0.27, to: 0.36, pen: 'pen-1' },
-  { from: 0.30, to: 0.45, pen: 'pen-2' },
-  { from: 0.51, to: 0.60, pen: 'pen-1' },
-  { from: 0.54, to: 0.63, pen: 'pen-3' },
-  { from: 0.60, to: 0.63, pen: 'pen-1' },
-  { from: 0.66, to: 0.72, pen: 'pen-3' },
-  { from: 0.75, to: 0.81, pen: 'pen-1' },
-  { from: 0.81, to: 0.93, pen: 'pen-3' },
+  { from: 0.03, to: 0.12, pen: 'pen-3' },
+  { from: 0.09, to: 0.36, pen: 'pen-1' },
+  { from: 0.33, to: 0.42, pen: 'pen-2' },
+  { from: 0.51, to: 0.69, pen: 'pen-3' },
+  { from: 0.60, to: 0.78, pen: 'pen-1' },
+  { from: 0.75, to: 0.96, pen: 'pen-2' },
 ]
 
 /** [from, to), except a band ending at 1 also takes 1. */
