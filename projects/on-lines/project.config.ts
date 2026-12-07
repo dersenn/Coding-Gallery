@@ -157,6 +157,65 @@ const PATCHWORK_TEXTURES_CONTROLS: ProjectControlDefinition[] = [
   }
 ]
 
+const WEAVE_LINES_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'weave',
+    label: 'Weave',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      {
+        key: 'weave',
+        label: 'Weave',
+        type: 'select',
+        default: 'patchwork',
+        options: [
+          { label: 'Patchwork (noise)', value: 'patchwork' },
+          { label: 'Tabby', value: 'tabby' },
+          { label: 'Basket 2/2', value: 'basket' },
+          { label: 'Twill 2/2', value: 'twill22' },
+          { label: 'Twill 3/1', value: 'twill31' },
+          { label: 'Satin 5', value: 'satin' },
+        ]
+      },
+      { key: 'divisions', label: 'Patches (short side)', type: 'slider', default: 21, min: 1, max: 40, step: 1, visibleWhenSelectKey: 'weave', visibleWhenSelectValue: 'patchwork' },
+      { key: 'shuffleWeaves', label: 'Shuffle weaves', type: 'toggle', default: false, visibleWhenSelectKey: 'weave', visibleWhenSelectValue: 'patchwork' },
+    ]
+  },
+  {
+    id: 'threads',
+    label: 'Threads',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'pitchMm', label: 'Thread pitch (mm)', type: 'slider', default: 1.4, min: 0.3, max: 10, step: 0.05 },
+      { key: 'threadMm', label: 'Thread width (mm)', type: 'slider', default: 1.2, min: 0.05, max: 10, step: 0.05 },
+      { key: 'clearanceMm', label: 'Clearance (mm)', type: 'slider', default: 0, min: 0, max: 2, step: 0.05 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 1.2, min: 0.05, max: 1.5, step: 0.05 },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+  {
+    id: 'noise',
+    label: 'Noise Sample',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: false,
+    controls: [
+      { key: 'sampleMultiplier', label: 'Sample multiplier', type: 'slider', default: 0, min: 0, max: 10, step: 1, randomize: true },
+      { key: 'scale', label: 'Scale (1/mm)', type: 'slider', default: 0.012, min: 0.0005, max: 0.02, step: 0.0005, randomize: true },
+      { key: 'stretchX', label: 'Stretch X', type: 'slider', default: 1, min: 0.1, max: 10, step: 0.1, randomize: true },
+      { key: 'stretchY', label: 'Stretch Y', type: 'slider', default: 1, min: 0.1, max: 10, step: 0.1, randomize: true },
+      { key: 'contrast', label: 'Contrast', type: 'slider', default: 0.7, min: 0.1, max: 5, step: 0.1, randomize: true },
+      { key: 'octaves', label: 'Octaves', type: 'slider', default: 3, min: 1, max: 10, step: 1, randomize: true },
+      { key: 'lacunarity', label: 'Lacunarity', type: 'slider', default: 1.1, min: 0.1, max: 10, step: 0.1, randomize: true },
+      { key: 'persistence', label: 'Persistence', type: 'slider', default: 0.9, min: 0.1, max: 10, step: 0.1, randomize: true },
+    ]
+  }
+]
+
 const TEXTURE_SHEET_CONTROLS: ProjectControlDefinition[] = [
   {
     id: 'sheet',
@@ -561,6 +620,18 @@ const SKETCHES: ProjectSketchDefinition[] = [
     },
     module: './sketches/patchwork-textures-svg.js',
     controls: PATCHWORK_TEXTURES_CONTROLS,
+    actions: SVG_ACTIONS,
+  },
+  {
+    id: 'weave-lines-svg',
+    label: 'Weave Lines',
+    technique: 'svg',
+    container: {
+      print: { width: 105, height: 148, unit: 'mm', dpi: 25.4, bleed: 0, margin: [6, 6, 9, 6], target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/weave-lines-svg.js',
+    controls: WEAVE_LINES_CONTROLS,
     actions: SVG_ACTIONS,
   },
   {

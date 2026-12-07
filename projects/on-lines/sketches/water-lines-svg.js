@@ -21,8 +21,8 @@ import { shortcuts } from '~/utils/shortcuts'
 const PENS = [
   { id: 'pen-1', color: 4 }, // light blue
   { id: 'pen-2', color: 3 }, // orange
-  { id: 'pen-3', color: 2 }, // dark blue
-  { id: 'pen-4', color: 1 }, // dark blue
+  { id: 'pen-3', color: 1 }, // dark blue
+  { id: 'pen-4', color: 1 }, // green
 ]
 
 // BANDS — which pen goes where. Same technique as patchwork-textures-svg.
