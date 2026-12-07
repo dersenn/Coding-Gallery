@@ -5,7 +5,7 @@ import { buildWeave } from '~/utils/weave'
 // ─── Weave Lines ─────────────────────────────────────────────────────────────
 // SVG / plotter take on patchwork/patchwork-1: same buildWeave() drawdowns, but
 // drawn as actual threads going over and under instead of coloured squares.
-// Two pens: warp (vertical) and weft (horizontal).
+// Warp (vertical) and weft (horizontal); pens are grouped by colour.
 //
 // Threads are global: one lattice of warp × weft threads over the whole sheet,
 // pitch `pitchMm`. The patch grid sits on that lattice (patch = `s` threads
@@ -17,6 +17,12 @@ import { buildWeave } from '~/utils/weave'
 // - where a thread goes under, it's cut around the crossing: half the top
 //   thread + `clearanceMm` + half a pen (the round cap), so the inks keep
 //   `clearanceMm` apart
+//
+// Colour (jacquard logic): warps are continuous, one colour. Each weave pattern
+// has its own weft colour (`weftColors` > 1, cycling over the patterns). Think of
+// several wefts per row: each patch shows its own on the face, the others float
+// hidden on the back. Where colours meet, the visible runs are cut at the
+// boundary between two crossings and the inks touch there: no slit, no overlap.
 // Units: viewBox is in mm (print target svg @ 25.4 dpi).
 
 // Drawdowns only — colours come from the pens. Row = weft, col = warp, 1 = warp up.
@@ -91,6 +97,21 @@ function threadRuns(n, isOver, { start, pitch, gapHalf, inset }) {
   return runs
 }
 
+/**
+ * Split 0…n-1 into spans of equal key: [{ from, to, key }], `to` inclusive.
+ * Used to cut a weft into its single-colour stretches.
+ */
+function spans(n, keyAt) {
+  const out = []
+  for (let k = 0; k < n; k++) {
+    const key = keyAt(k)
+    const last = out[out.length - 1]
+    if (last && last.key === key) last.to = k
+    else out.push({ from: k, to: k, key })
+  }
+  return out
+}
+
 /** Lane offsets across a thread of width `threadW`, ~one pen width apart, centred. */
 function laneOffsets(threadW, penW) {
   const n = Math.max(1, Math.round(threadW / penW))
@@ -119,6 +140,7 @@ class MyCell extends GridCell {
     this.noise = 0
     this.sampleSize = 0
     this.weave = null
+    this.weftColor = ''
   }
 
   // ── noise (as patchwork-lines, without the root-split offset) ──
@@ -139,10 +161,11 @@ class MyCell extends GridCell {
     this.noise = Math.pow(normalized, 1 / contrast)
   }
 
-  /** noise → weave, same role as assignColor() in patchwork */
-  assignWeave(weaves) {
+  /** noise → weave + its weft colour, same role as assignColor() in patchwork */
+  assignWeave(weaves, weftColors) {
     const i = Math.min(Math.floor(this.noise * weaves.length), weaves.length - 1)
     this.weave = weaves[i]
+    this.weftColor = weftColors[i % weftColors.length]
   }
 
   /** Global thread indices, so the repeat lines up across patches. */
@@ -168,10 +191,9 @@ export function draw(context) {
   const penW = mm(c.penMm)
   const gapHalf = threadW / 2 + mm(c.clearanceMm) + penW / 2
 
-  const pens = {
-    warp: { id: 'pen-1', color: theme.palette[2] },
-    weft: { id: 'pen-2', color: theme.palette[3] },
-  }
+  // warp: palette[2]; wefts: palette[3] onwards, wrapping round, skipping the warp colour
+  const warpColor = theme.palette[2]
+  const weftColors = [3, 4, 5, 0, 1].map(i => theme.palette[i]).slice(0, c.weftColors)
 
   const names = Object.keys(WEAVES)
   const order = c.weave === 'patchwork' ? (c.shuffleWeaves ? shuffle(names) : names) : [c.weave]
@@ -207,7 +229,7 @@ export function draw(context) {
   const patchAt = (warp, weft) => grid.at(Math.floor(weft / s), Math.floor(warp / s))
 
 
-  // NOISE → WEAVE
+  // NOISE → WEAVE (+ WEFT COLOUR)
 
   const fbm2 = noiseField(simplex2, {
     frequency: c.scale,
@@ -226,27 +248,35 @@ export function draw(context) {
 
   cells.forEach(cell => {
     cell.normalizeNoise(min, max, c.contrast)
-    cell.assignWeave(weaves)
+    cell.assignWeave(weaves, weftColors)
   })
 
 
-  // THREADS — visible runs per thread, then one lane per pen width
+  // THREADS — visible runs per thread, then one lane per pen width.
+  // Lanes are collected with their colour: { color, dir, pos, runs }
 
   const lanes = laneOffsets(threadW, penW)
-  const inset = penW / 2
+  const inset = penW / 2 // sheet and colour edges: caps stay inside, inks just touch
 
-  const warpLanes = []
+  const threadLanes = []
+
   for (let i = 0; i < warpCount; i++) {
     const runs = threadRuns(weftCount, j => patchAt(i, j).warpUp(i, j), { start: y0, pitch, gapHalf, inset })
     const x = x0 + (i + 0.5) * pitch
-    lanes.forEach(o => warpLanes.push({ pos: x + o, runs }))
+    lanes.forEach(o => threadLanes.push({ color: warpColor, dir: 'v', pos: x + o, runs }))
   }
 
-  const weftLanes = []
   for (let j = 0; j < weftCount; j++) {
-    const runs = threadRuns(warpCount, i => !patchAt(i, j).warpUp(i, j), { start: x0, pitch, gapHalf, inset })
     const y = y0 + (j + 0.5) * pitch
-    lanes.forEach(o => weftLanes.push({ pos: y + o, runs }))
+    spans(warpCount, i => patchAt(i, j).weftColor).forEach(({ from, to, key: color }) => {
+      const runs = threadRuns(to - from + 1, k => !patchAt(from + k, j).warpUp(from + k, j), {
+        start: x0 + from * pitch,
+        pitch,
+        gapHalf,
+        inset,
+      })
+      lanes.forEach(o => threadLanes.push({ color, dir: 'h', pos: y + o, runs }))
+    })
   }
 
 
@@ -255,26 +285,26 @@ export function draw(context) {
   // Paper colour via CSS, not a <rect> (it would be plotted).
   svg.stage.style.background = theme.white
 
-  const drawLanes = ({ id, color }, laneList, toPoints) => {
-    const pen = group(id, svg.stage)
-    pen.setAttribute('fill', 'none')
-    pen.setAttribute('stroke', color)
-    pen.setAttribute('stroke-width', penW)
-    pen.setAttribute('stroke-linecap', 'round')
+  // one <g> per colour (= pen), in order of first use: warp is pen-1
+  const pens = new Map()
 
-    laneList.forEach(({ pos, runs }) => {
-      if (!runs.length) return
-      const d = new PathBuilder()
-      runs.forEach(([a, b]) => {
-        const [p, q] = toPoints(pos, a, b)
-        d.moveTo(p[0], p[1]).lineTo(q[0], q[1])
-      })
-      pen.append(svg.path(d.build(), 'none', color, penW))
+  threadLanes.forEach(({ color, dir, pos, runs }) => {
+    if (!runs.length) return
+    if (!pens.has(color)) {
+      const pen = group(`pen-${pens.size + 1}`, svg.stage)
+      pen.setAttribute('fill', 'none')
+      pen.setAttribute('stroke', color)
+      pen.setAttribute('stroke-width', penW)
+      pen.setAttribute('stroke-linecap', 'round')
+      pens.set(color, pen)
+    }
+    const d = new PathBuilder()
+    runs.forEach(([a, b]) => {
+      if (dir === 'v') d.moveTo(pos, a).lineTo(pos, b)
+      else d.moveTo(a, pos).lineTo(b, pos)
     })
-  }
-
-  drawLanes(pens.warp, warpLanes, (x, a, b) => [[x, a], [x, b]])
-  drawLanes(pens.weft, weftLanes, (y, a, b) => [[a, y], [b, y]])
+    pens.get(color).append(svg.path(d.build(), 'none', color, penW))
+  })
 
   if (c.showTrim) svg.drawTrimBox()
 }

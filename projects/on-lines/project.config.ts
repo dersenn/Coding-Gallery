@@ -184,6 +184,16 @@ const WEAVE_LINES_CONTROLS: ProjectControlDefinition[] = [
     ]
   },
   {
+    id: 'colour',
+    label: 'Colour',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'weftColors', label: 'Weft colours (one per pattern, cycling)', type: 'slider', default: 1, min: 1, max: 5, step: 1 },
+    ]
+  },
+  {
     id: 'threads',
     label: 'Threads',
     type: 'group',
