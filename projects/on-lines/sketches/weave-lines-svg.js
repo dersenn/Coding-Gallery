@@ -21,8 +21,11 @@ import { buildWeave } from '~/utils/weave'
 // Colour (jacquard logic): warps are continuous, one colour. Each weave pattern
 // has its own weft colour (`weftColors` > 1, cycling over the patterns). Think of
 // several wefts per row: each patch shows its own on the face, the others float
-// hidden on the back. Where colours meet, the visible runs are cut at the
-// boundary between two crossings and the inks touch there: no slit, no overlap.
+// hidden on the back. A weft can only swap to the back where it's hidden, i.e.
+// under a warp, so a visible float never changes colour: it keeps the colour of
+// the patch it starts in, even if it reaches into the next patch. Picks alternate
+// direction like a shuttle (even rows → right, odd rows ← left), so "starts in"
+// flips row by row and neither side always wins.
 // Units: viewBox is in mm (print target svg @ 25.4 dpi).
 
 // Drawdowns only — colours come from the pens. Row = weft, col = warp, 1 = warp up.
@@ -95,21 +98,6 @@ function threadRuns(n, isOver, { start, pitch, gapHalf, inset }) {
   const end = start + n * pitch - inset
   if (end > cursor) runs.push([cursor, end])
   return runs
-}
-
-/**
- * Split 0…n-1 into spans of equal key: [{ from, to, key }], `to` inclusive.
- * Used to cut a weft into its single-colour stretches.
- */
-function spans(n, keyAt) {
-  const out = []
-  for (let k = 0; k < n; k++) {
-    const key = keyAt(k)
-    const last = out[out.length - 1]
-    if (last && last.key === key) last.to = k
-    else out.push({ from: k, to: k, key })
-  }
-  return out
 }
 
 /** Lane offsets across a thread of width `threadW`, ~one pen width apart, centred. */
@@ -256,7 +244,7 @@ export function draw(context) {
   // Lanes are collected with their colour: { color, dir, pos, runs }
 
   const lanes = laneOffsets(threadW, penW)
-  const inset = penW / 2 // sheet and colour edges: caps stay inside, inks just touch
+  const inset = penW / 2 // sheet edges: caps stay inside
 
   const threadLanes = []
 
@@ -268,14 +256,21 @@ export function draw(context) {
 
   for (let j = 0; j < weftCount; j++) {
     const y = y0 + (j + 0.5) * pitch
-    spans(warpCount, i => patchAt(i, j).weftColor).forEach(({ from, to, key: color }) => {
-      const runs = threadRuns(to - from + 1, k => !patchAt(from + k, j).warpUp(from + k, j), {
-        start: x0 + from * pitch,
-        pitch,
-        gapHalf,
-        inset,
-      })
-      lanes.forEach(o => threadLanes.push({ color, dir: 'h', pos: y + o, runs }))
+    const runs = threadRuns(warpCount, i => !patchAt(i, j).warpUp(i, j), { start: x0, pitch, gapHalf, inset })
+
+    // colour of each float: the crossing it starts at, in this pick's direction
+    const toRight = j % 2 === 0
+    const byColor = new Map()
+    runs.forEach(([a, b]) => {
+      const k = toRight
+        ? Math.ceil((a - x0) / pitch - 0.5)   // first crossing centre at or after a
+        : Math.floor((b - x0) / pitch - 0.5)  // last crossing centre at or before b
+      const color = patchAt(Math.min(warpCount - 1, Math.max(0, k)), j).weftColor
+      if (!byColor.has(color)) byColor.set(color, [])
+      byColor.get(color).push([a, b])
+    })
+    byColor.forEach((colorRuns, color) => {
+      lanes.forEach(o => threadLanes.push({ color, dir: 'h', pos: y + o, runs: colorRuns }))
     })
   }
 
