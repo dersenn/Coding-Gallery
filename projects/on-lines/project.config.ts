@@ -667,6 +667,22 @@ const FABRIC_02_CONTROLS: ProjectControlDefinition[] = [
   },
 ]
 
+const LINES_AB_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'lines',
+    label: 'Lines',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'count', label: 'Count', type: 'slider', default: 40, min: 1, max: 300, step: 1 },
+      { key: 'lift', label: 'Lift (rail B)', type: 'slider', default: 0, min: 0, max: 1, step: 0.01, randomize: true },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 1.5, step: 0.05 },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+]
+
 const metadata = {
   "id": "on-lines",
   "title": "On Lines",
@@ -834,6 +850,18 @@ const SKETCHES: ProjectSketchDefinition[] = [
     },
     module: './sketches/fabric-02.js',
     controls: FABRIC_02_CONTROLS,
+    actions: SVG_ACTIONS,
+  },
+  {
+    id: 'lines-ab',
+    label: 'Lines AB',
+    technique: 'svg',
+    container: {
+      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, margin: [12, 12, 18, 12], target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/lines-ab.js',
+    controls: LINES_AB_CONTROLS,
     actions: SVG_ACTIONS,
   },
 ]
