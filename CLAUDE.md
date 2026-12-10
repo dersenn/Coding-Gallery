@@ -191,6 +191,8 @@ Defined in the project's `project.config.ts`, one array per sketch:
 
 Groups: `{ type: 'group', id, label, defaultOpen, controls: [...] }`.
 `randomize: true` opts a control into the randomise button.
+`locked: true` (with `randomize`) starts it locked; `randomRange` limits what
+the randomise button picks.
 
 `context.setControls([{ key, value }])` sets values programmatically (init-time
 randomisation, viewport-responsive defaults). Updates the UI, not the URL.

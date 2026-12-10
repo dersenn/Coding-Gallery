@@ -39,12 +39,16 @@ export interface SliderControlDefinition extends BaseControlDefinition {
   step: number
   randomize?: boolean
   randomRange?: { min: number; max: number }
+  /** With `randomize`: start locked (excluded from randomise until unlocked). */
+  locked?: boolean
 }
 
 export interface ToggleControlDefinition extends BaseControlDefinition {
   type: 'toggle'
   default: boolean
   randomize?: boolean
+  /** With `randomize`: start locked (excluded from randomise until unlocked). */
+  locked?: boolean
 }
 
 export interface SelectControlDefinition extends BaseControlDefinition {
@@ -52,6 +56,8 @@ export interface SelectControlDefinition extends BaseControlDefinition {
   default: string | number
   options: ControlOptionDefinition[]
   randomize?: boolean
+  /** With `randomize`: start locked (excluded from randomise until unlocked). */
+  locked?: boolean
 }
 
 export interface ColorControlDefinition extends BaseControlDefinition {

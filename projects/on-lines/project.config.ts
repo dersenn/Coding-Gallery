@@ -594,6 +594,79 @@ const FABRIC_01_CONTROLS: ProjectControlDefinition[] = [
   },
 ]
 
+const FABRIC_02_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'grid',
+    label: 'Threads',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      // Locked by default. randomRange: unlocked, randomise only picks within
+      // it (not the full slider range) — extremes plot as near-solid black or
+      // a handful of threads. Dragging the slider still covers the full range.
+      { key: 'cols', label: 'Warps (cols)', type: 'slider', default: 45, min: 3, max: 160, step: 1, randomize: true, locked: true, randomRange: { min: 25, max: 70 } },
+      { key: 'rows', label: 'Wefts (rows)', type: 'slider', default: 81, min: 3, max: 220, step: 1, randomize: true, locked: true, randomRange: { min: 40, max: 120 } },
+      { key: 'fringe', label: 'Fringe (max loose-end nodes)', type: 'slider', default: 3, min: 0, max: 12, step: 1, randomize: true },
+    ]
+  },
+  {
+    id: 'forces',
+    label: 'Forces',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'flowXMm', label: 'Flow X / warps (mm)', type: 'slider', default: 5, min: 0, max: 30, step: 0.1, randomize: true },
+      { key: 'flowYMm', label: 'Flow Y / wefts (mm)', type: 'slider', default: 5, min: 0, max: 30, step: 0.1, randomize: true },
+      { key: 'scaleX', label: 'Scale X (1/mm)', type: 'slider', default: 0.05, min: 0.002, max: 0.2, step: 0.001, randomize: true },
+      { key: 'bandsX', label: 'Stretch X (along warps)', type: 'slider', default: 2, min: 1, max: 12, step: 0.1, randomize: true },
+      { key: 'scaleY', label: 'Scale Y (1/mm)', type: 'slider', default: 0.05, min: 0.002, max: 0.2, step: 0.001, randomize: true },
+      { key: 'bandsY', label: 'Stretch Y (along wefts)', type: 'slider', default: 2, min: 1, max: 12, step: 0.1, randomize: true },
+      { key: 'octaves', label: 'Octaves', type: 'slider', default: 2, min: 1, max: 6, step: 1 },
+      { key: 'lacunarity', label: 'Lacunarity', type: 'slider', default: 2.0, min: 1.2, max: 4.0, step: 0.1, visibleWhenSelectKey: 'octaves', visibleWhenSelectValues: [2, 3, 4, 5, 6] },
+      { key: 'persistence', label: 'Persistence', type: 'slider', default: 0.5, min: 0.1, max: 0.95, step: 0.05, visibleWhenSelectKey: 'octaves', visibleWhenSelectValues: [2, 3, 4, 5, 6] },
+      { key: 'jitterMm', label: 'Jitter (mm)', type: 'slider', default: 0.3, min: 0, max: 3, step: 0.05, randomize: true },
+    ]
+  },
+  {
+    id: 'material',
+    label: 'Material',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'slack', label: 'Slack (max stretch × rest)', type: 'slider', default: 1.5, min: 1, max: 4, step: 0.05, randomize: true },
+      { key: 'stiffness', label: 'Stiffness (bending)', type: 'slider', default: 0.3, min: 0, max: 1, step: 0.01 },
+      { key: 'clearanceMm', label: 'Min clearance (mm)', type: 'slider', default: 0.15, min: 0, max: 2, step: 0.05 },
+    ]
+  },
+  {
+    id: 'solver',
+    label: 'Solver',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: false,
+    controls: [
+      { key: 'steps', label: 'Steps', type: 'slider', default: 150, min: 0, max: 600, step: 1 },
+      { key: 'iterations', label: 'Iterations per step', type: 'slider', default: 4, min: 1, max: 12, step: 1 },
+      { key: 'pull', label: 'Pull to target', type: 'slider', default: 0.1, min: 0.01, max: 1, step: 0.01 },
+    ]
+  },
+  {
+    id: 'lines',
+    label: 'Lines',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'tension', label: 'Spline tension', type: 'slider', default: 0.1, min: 0, max: 0.5, step: 0.01 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.45, min: 0.05, max: 1.5, step: 0.05 },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+]
+
 const metadata = {
   "id": "on-lines",
   "title": "On Lines",
@@ -749,6 +822,18 @@ const SKETCHES: ProjectSketchDefinition[] = [
     },
     module: './sketches/fabric-01.js',
     controls: FABRIC_01_CONTROLS,
+    actions: SVG_ACTIONS,
+  },
+  {
+    id: 'fabric-02',
+    label: 'Fabric 02',
+    technique: 'svg',
+    container: {
+      print: { width: 105, height: 148, unit: 'mm', dpi: 25.4, bleed: 0, margin: [6, 6, 9, 6], target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/fabric-02.js',
+    controls: FABRIC_02_CONTROLS,
     actions: SVG_ACTIONS,
   },
 ]

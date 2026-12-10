@@ -49,6 +49,13 @@ export const flattenControls = (
 
 const _silentUpdateActive = ref(false)
 
+/** Control locks of one scope (shared or a sketch), see `controlLocks` in useControls. */
+interface ControlLockScope {
+  signature: string
+  keys: string[]
+  items: Record<string, number[]>
+}
+
 export const useControls = () => {
   const route = useRoute()
   const router = useRouter()
@@ -67,6 +74,12 @@ export const useControls = () => {
     sharedControls: [],
     layerControlsById: {}
   }))
+  // Locks: which controls the randomise buttons skip. UI state only, never in
+  // the URL. Kept here next to the values so initialising / resetting builds
+  // both from the config (`locked: true`). Scoped like the values: '' for
+  // shared controls, otherwise the sketch id (sketches can share keys).
+  // `signature` is the scope's control keys, to notice a changed control set.
+  const controlLocks = useState<Record<string, ControlLockScope>>('controlLocks', () => ({}))
 
   const normalizeQueryValues = (value: string | string[] | null | undefined): string[] => {
     if (value === undefined || value === null) return []
@@ -272,12 +285,82 @@ export const useControls = () => {
     return anyLayerEntry?.[0] ?? null
   }
 
+  // ── locks ──
+
+  const lockScopes = (): Record<string, ControlDefinition[]> => {
+    const { sharedLeaf, layerLeafById } = flattenScopedSchema()
+    return { '': sharedLeaf, ...layerLeafById }
+  }
+
+  const defaultLockScope = (controls: ControlDefinition[]): ControlLockScope => ({
+    signature: controls.map((control) => control.key).join('|'),
+    keys: controls
+      .filter((control) => 'locked' in control && !!control.locked)
+      .map((control) => control.key),
+    items: {}
+  })
+
+  /** Locks from the config for new or changed scopes, and for every scope in `reset`. */
+  const seedControlLocks = (reset: string[] = []) => {
+    const next = { ...controlLocks.value }
+    Object.entries(lockScopes()).forEach(([scope, controls]) => {
+      const fresh = defaultLockScope(controls)
+      if (reset.includes(scope) || next[scope]?.signature !== fresh.signature) {
+        next[scope] = fresh
+      }
+    })
+    controlLocks.value = next
+  }
+
+  const lockScopeOf = (key: string): string => {
+    if (isSharedControlKey(key)) return ''
+    return resolveControlLayerScope(key, resolveScopedActiveLayer()) ?? ''
+  }
+
+  const updateLockScope = (key: string, update: (entry: ControlLockScope) => ControlLockScope) => {
+    const scope = lockScopeOf(key)
+    const entry = controlLocks.value[scope]
+    if (!entry) return
+    controlLocks.value = { ...controlLocks.value, [scope]: update(entry) }
+  }
+
+  const isControlLocked = (key: string): boolean =>
+    controlLocks.value[lockScopeOf(key)]?.keys.includes(key) ?? false
+
+  const toggleControlLock = (key: string) => {
+    updateLockScope(key, (entry) => ({
+      ...entry,
+      keys: entry.keys.includes(key)
+        ? entry.keys.filter((k) => k !== key)
+        : [...entry.keys, key]
+    }))
+  }
+
+  const lockedCheckboxItems = (key: string): number[] =>
+    controlLocks.value[lockScopeOf(key)]?.items[key] ?? []
+
+  const toggleCheckboxItemLock = (key: string, index: number) => {
+    updateLockScope(key, (entry) => {
+      const current = entry.items[key] ?? []
+      const nextItems = current.includes(index)
+        ? current.filter((i) => i !== index)
+        : [...current, index]
+      const items = { ...entry.items }
+      if (nextItems.length) items[key] = nextItems
+      else delete items[key]
+      return { ...entry, items }
+    })
+  }
+
+  // ── init / reset ──
+
   const initializeControls = (controls?: ProjectControlDefinition[]) => {
     const nextControls = controls ?? []
     scopedControlSchema.value = {
       sharedControls: nextControls,
       layerControlsById: {}
     }
+    seedControlLocks()
     const leafControls = flattenControls(nextControls)
     if (!leafControls.length) {
       scopedControlValues.value = { shared: {}, sketches: {} }
@@ -302,6 +385,7 @@ export const useControls = () => {
       sharedControls: scopedControls.sharedControls ?? [],
       layerControlsById: scopedControls.layerControlsById ?? {}
     }
+    seedControlLocks()
 
     const { sharedLeaf, layerLeafById } = flattenScopedSchema()
     if (!sharedLeaf.length && Object.keys(layerLeafById).length === 0) {
@@ -441,6 +525,7 @@ export const useControls = () => {
         .filter((control) => !preserve.has(control.key))
         .map((control) => control.key)
       await removeControlKeysFromQuery(keysToRemove)
+      seedControlLocks([''])
       initializeScopedControls(scopedControlSchema.value)
       return
     }
@@ -463,6 +548,7 @@ export const useControls = () => {
     })
 
     await removeControlKeysFromQuery(keysToRemove)
+    seedControlLocks([activeSketchId])
     initializeScopedControls(scopedControlSchema.value, { activeSketchId })
   }
 
@@ -486,6 +572,7 @@ export const useControls = () => {
     })
 
     await removeControlKeysFromQuery(keysToRemove)
+    seedControlLocks(Object.keys(lockScopes()))
     initializeScopedControls(scopedControlSchema.value, {
       activeSketchId: resolveScopedActiveLayer()
     })
@@ -514,6 +601,7 @@ export const useControls = () => {
     })
     await removeControlKeysFromQuery(keysToRemove)
     initializeControls(controls)
+    seedControlLocks([''])
     preserveKeys.forEach((key) => {
       const preservedValue = route.query[key]
       if (preservedValue === undefined || preservedValue === null) return
@@ -529,6 +617,10 @@ export const useControls = () => {
   return {
     controlValues,
     silentUpdateActive: _silentUpdateActive,
+    isControlLocked,
+    toggleControlLock,
+    lockedCheckboxItems,
+    toggleCheckboxItemLock,
     initializeScopedControls,
     initializeControls,
     updateControl,

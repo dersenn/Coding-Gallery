@@ -261,12 +261,18 @@ const props = defineProps<{
   showResetAll?: boolean
 }>()
 
-const { controlValues, updateControl, batchUpdateControls, commitControl } = useControls()
+const {
+  controlValues,
+  updateControl,
+  batchUpdateControls,
+  commitControl,
+  isControlLocked: isLocked,
+  toggleControlLock: toggleLock,
+  lockedCheckboxItems,
+  toggleCheckboxItemLock
+} = useControls()
 const showResetAll = computed(() => props.showResetAll ?? false)
 const openSections = ref<Record<string, boolean>>({})
-
-const lockedKeys = ref(new Set<string>())
-const lockedCheckboxItems = ref(new Map<string, Set<number>>())
 
 const groupRandomizedKeys = computed(() => {
   const keys = new Set<string>()
@@ -289,26 +295,8 @@ const randomizableControls = computed(() =>
 
 const hasRandomizableControls = computed(() => randomizableControls.value.length > 0)
 
-const toggleLock = (key: string) => {
-  const next = new Set(lockedKeys.value)
-  if (next.has(key)) next.delete(key)
-  else next.add(key)
-  lockedKeys.value = next
-}
-
-const isLocked = (key: string) => lockedKeys.value.has(key)
-
-const isCheckboxItemLocked = (key: string, index: number) =>
-  lockedCheckboxItems.value.get(key)?.has(index) ?? false
-
-const toggleCheckboxItemLock = (key: string, index: number) => {
-  const next = new Map(lockedCheckboxItems.value)
-  const set = new Set(next.get(key) ?? [])
-  if (set.has(index)) set.delete(index)
-  else set.add(index)
-  set.size > 0 ? next.set(key, set) : next.delete(key)
-  lockedCheckboxItems.value = next
-}
+// Locks live in useControls (next to the values, reset with them, never in the URL).
+const isCheckboxItemLocked = (key: string, index: number) => lockedCheckboxItems(key).includes(index)
 
 const pickRandom = <T>(items: T[], count: number): T[] => {
   const arr = [...items]
@@ -360,9 +348,9 @@ const randomiseControlUpdate = (
     const currentCount = Array.isArray(raw) ? raw.length : 3
     const countRange = control.randomCount ?? { min: currentCount, max: currentCount }
     const targetCount = Math.round(countRange.min + Math.random() * (countRange.max - countRange.min))
-    const locked = lockedCheckboxItems.value.get(control.key) ?? new Set<number>()
-    const lockedVisible = [...locked].filter(i => i < visibleCount)
-    const unlockedIndices = Array.from({ length: visibleCount }, (_, i) => i).filter(i => !locked.has(i))
+    const locked = lockedCheckboxItems(control.key)
+    const lockedVisible = locked.filter(i => i < visibleCount)
+    const unlockedIndices = Array.from({ length: visibleCount }, (_, i) => i).filter(i => !locked.includes(i))
     const remainingSlots = Math.max(0, Math.max(targetCount, lockedVisible.length) - lockedVisible.length)
     const picks = pickRandom(unlockedIndices, Math.min(remainingSlots, unlockedIndices.length))
     return { key: control.key, value: [...lockedVisible, ...picks].sort((a, b) => a - b) }

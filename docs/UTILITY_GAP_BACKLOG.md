@@ -241,6 +241,13 @@ Central list of reusable utility candidates discovered during sketch migrations.
   - Notes: current version keys points by `toFixed(3)` and assumes all segments of a direction run the same way. A general version might also join reversed segments, but keep the simple contract unless a sketch needs more.
     - Known edge case in the patchwork/moiré copies: `byStart` is a plain Map, so two segments starting at the same key overwrite each other — one gets silently dropped if its start is also some segment's end — and a closed loop never terminates. The `grid-lattice-svg` copy fixes both (list per start key + `used` set + leftover pass); use that one if this gets extracted.
 
+- ID: `relax-constraints`
+  - Status: `candidate`
+  - Priority: **medium**
+  - Need: small position-based dynamics toolkit for relaxing point nets / strands: distance constraints (max = rope, min, exact), axis order with min gap, bending / Laplacian smoothing, bounds; plus a fixed-step solver loop. Deterministic as long as forces come from seeded utils and iteration order is fixed.
+  - Seen in: `projects/on-lines/sketches/fabric-02.js` (local `keepWithin`, `keepOrder`, `smooth`, `downhill`; solver in `MyGrid.relax()`)
+  - Notes: operates on mutable `{ x, y }` — `Vec` caches its length in the constructor, so it can't be mutated in place. A Verlet integrator (velocity from previous position) would be the natural addition once something animates; the static relaxation doesn't need it. `downhill(field, x, y, h)` (noise gradient) could go with the noise utils instead.
+
 ### SVG export
 
 - ID: `async-svg-text-export`
