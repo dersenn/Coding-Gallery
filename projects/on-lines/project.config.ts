@@ -535,6 +535,65 @@ const HERSHEY_SPECIMEN_CONTROLS: ProjectControlDefinition[] = [
   },
 ]
 
+const FABRIC_01_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'grid',
+    label: 'Grid',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'cols', label: 'Warps (cols)', type: 'slider', default: 30, min: 2, max: 200, step: 1 },
+      { key: 'rows', label: 'Wefts (rows)', type: 'slider', default: 42, min: 2, max: 280, step: 1 },
+    ]
+  },
+  {
+    id: 'spacing',
+    label: 'Spacing',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'tightBelow', label: 'Tight below (noise)', type: 'slider', default: 0.3, min: 0, max: 1, step: 0.01, randomize: true },
+      { key: 'looseAbove', label: 'Loose above (noise)', type: 'slider', default: 0.7, min: 0, max: 1, step: 0.01, randomize: true },
+      { key: 'stretchAbove', label: 'Stretched above (noise)', type: 'slider', default: 0.92, min: 0, max: 1, step: 0.01, randomize: true },
+      { key: 'tightSize', label: 'Tight slot (× cell)', type: 'slider', default: 0.35, min: 0, max: 1, step: 0.01 },
+      { key: 'looseSize', label: 'Loose slot (× cell)', type: 'slider', default: 2.5, min: 1, max: 8, step: 0.05 },
+      { key: 'stretchSize', label: 'Stretched slot (× cell)', type: 'slider', default: 6, min: 1, max: 20, step: 0.1 },
+      { key: 'freeEdges', label: 'Free edges', type: 'slider', default: 0.3, min: 0, max: 1, step: 0.01, randomize: true },
+      { key: 'clearanceMm', label: 'Min clearance (mm)', type: 'slider', default: 0.15, min: 0, max: 2, step: 0.05 },
+    ]
+  },
+  {
+    id: 'noise',
+    label: 'Noise',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'scaleX', label: 'Scale X / warps (1/mm)', type: 'slider', default: 0.04, min: 0.002, max: 0.2, step: 0.001, randomize: true },
+      { key: 'bandsX', label: 'Stretch X (along warps)', type: 'slider', default: 6, min: 1, max: 12, step: 0.1, randomize: true },
+      { key: 'scaleY', label: 'Scale Y / wefts (1/mm)', type: 'slider', default: 0.04, min: 0.002, max: 0.2, step: 0.001, randomize: true },
+      { key: 'bandsY', label: 'Stretch Y (along wefts)', type: 'slider', default: 6, min: 1, max: 12, step: 0.1, randomize: true },
+      { key: 'octaves', label: 'Octaves', type: 'slider', default: 1, min: 1, max: 6, step: 1 },
+      { key: 'lacunarity', label: 'Lacunarity', type: 'slider', default: 2.0, min: 1.2, max: 4.0, step: 0.1, visibleWhenSelectKey: 'octaves', visibleWhenSelectValues: [2, 3, 4, 5, 6] },
+      { key: 'persistence', label: 'Persistence', type: 'slider', default: 0.5, min: 0.1, max: 0.95, step: 0.05, visibleWhenSelectKey: 'octaves', visibleWhenSelectValues: [2, 3, 4, 5, 6] },
+    ]
+  },
+  {
+    id: 'lines',
+    label: 'Lines',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'tension', label: 'Spline tension', type: 'slider', default: 0.1, min: 0, max: 0.5, step: 0.01 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.45, min: 0.05, max: 1.5, step: 0.05 },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+]
+
 const metadata = {
   "id": "on-lines",
   "title": "On Lines",
@@ -678,6 +737,18 @@ const SKETCHES: ProjectSketchDefinition[] = [
     },
     module: './sketches/hershey-specimen-svg.js',
     controls: HERSHEY_SPECIMEN_CONTROLS,
+    actions: SVG_ACTIONS,
+  },
+  {
+    id: 'fabric-01',
+    label: 'Fabric 01',
+    technique: 'svg',
+    container: {
+      print: { width: 105, height: 148, unit: 'mm', dpi: 25.4, bleed: 0, margin: [6, 6, 9, 6], target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/fabric-01.js',
+    controls: FABRIC_01_CONTROLS,
     actions: SVG_ACTIONS,
   },
 ]

@@ -156,7 +156,9 @@ class MyCell extends GridCell {
   → 1 viewBox unit = 1 mm. Declare `margin` there; read it as `svg.print.margin`.
 - Plotter output: strokes only, no fills. Paper colour via
   `svg.stage.style.background`, never a background `<rect>` (it would be
-  plotted). One `<g>` per pen (`id="pen-1"`), sub-groups as needed.
+  plotted). One `<g>` per pen, sub-groups as needed. Pen ids are free:
+  `pen-1`, `pen-2` by default, or descriptive names where they help tell pens
+  apart (`warp` / `weft`, colour names). Nothing in the framework reads them.
 - Export via the `download-svg` action.
 
 ### p5 (legacy)
