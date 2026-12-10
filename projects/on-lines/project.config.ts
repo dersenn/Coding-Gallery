@@ -667,7 +667,7 @@ const FABRIC_02_CONTROLS: ProjectControlDefinition[] = [
   },
 ]
 
-const LINES_AB_CONTROLS: ProjectControlDefinition[] = [
+const AB_VIA_C_CONTROLS: ProjectControlDefinition[] = [
   {
     id: 'lines',
     label: 'Lines',
@@ -675,9 +675,11 @@ const LINES_AB_CONTROLS: ProjectControlDefinition[] = [
     collapsible: true,
     defaultOpen: true,
     controls: [
-      { key: 'count', label: 'Count', type: 'slider', default: 40, min: 1, max: 300, step: 1 },
-      { key: 'lift', label: 'Lift (rail B)', type: 'slider', default: 0, min: 0, max: 1, step: 0.01, randomize: true },
-      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 1.5, step: 0.05 },
+      { key: 'segments', label: 'Segments (per rail)', type: 'slider', default: 5, min: 1, max: 100, step: 1 },
+      { key: 'cLength', label: 'Rail C length (× A/B)', type: 'slider', default: 0.75, min: 0.05, max: 1, step: 0.01, randomize: true },
+      { key: 'linesMin', label: 'Lines per quad min', type: 'slider', default: 12, min: 0, max: 40, step: 1, randomize: true },
+      { key: 'linesMax', label: 'Lines per quad max', type: 'slider', default: 39, min: 0, max: 40, step: 1, randomize: true },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.5, min: 0.05, max: 1.5, step: 0.05 },
       { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
     ]
   },
@@ -853,15 +855,15 @@ const SKETCHES: ProjectSketchDefinition[] = [
     actions: SVG_ACTIONS,
   },
   {
-    id: 'lines-ab',
-    label: 'Lines AB',
+    id: 'ab-via-c',
+    label: 'AB via C',
     technique: 'svg',
     container: {
       print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, margin: [12, 12, 18, 12], target: 'svg' },
       padding: '3vmin',
     },
-    module: './sketches/lines-ab.js',
-    controls: LINES_AB_CONTROLS,
+    module: './sketches/ab-via-c.js',
+    controls: AB_VIA_C_CONTROLS,
     actions: SVG_ACTIONS,
   },
 ]
