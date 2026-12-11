@@ -65,6 +65,14 @@ export interface ColorControlDefinition extends BaseControlDefinition {
   default: string
 }
 
+export interface TextControlDefinition extends BaseControlDefinition {
+  type: 'text'
+  default: string
+  /** Textarea instead of a single-line input. Newlines are kept in the value. */
+  multiline?: boolean
+  placeholder?: string
+}
+
 export interface CheckboxGroupControlDefinition extends BaseControlDefinition {
   type: 'checkbox-group'
   default: Array<string | number>
@@ -92,6 +100,7 @@ export type ControlDefinition =
   | ToggleControlDefinition
   | SelectControlDefinition
   | ColorControlDefinition
+  | TextControlDefinition
   | CheckboxGroupControlDefinition
   | ColorListControlDefinition
 

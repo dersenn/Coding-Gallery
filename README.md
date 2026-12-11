@@ -740,6 +740,26 @@ Access in code: `controls.mode as string`
 
 Access in code: `controls.bgColor as string`
 
+### Text
+
+```json
+{
+  "type": "text",
+  "label": "Text",
+  "key": "text",
+  "default": "Happy Birthday",
+  "multiline": true,
+  "placeholder": "Type something"
+}
+```
+
+Access in code: `controls.text as string`
+
+- `multiline: true` renders a textarea (newlines kept in the value); otherwise a single-line input.
+- Typing replaces the current history entry; leaving the field commits it (same as colour).
+- Stored in the URL like any control, so keep it short. Not randomisable.
+- An empty value is not written to the URL, so a reload falls back to `default`.
+
 ## Reactive Control Updates
 
 Projects can listen for control changes:

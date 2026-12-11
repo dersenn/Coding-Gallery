@@ -119,6 +119,12 @@ export const useControls = () => {
       return values
     }
 
+    // Text is taken verbatim: the generic path splits on commas (array controls).
+    if (control.type === 'text') {
+      const raw = Array.isArray(value) ? value[0] : value
+      return typeof raw === 'string' && raw !== '' ? raw : control.default
+    }
+
     const normalized = normalizeQueryValues(value)
     if (!normalized.length) return control.default
     return coerceScalarWithDefault(control.default as ControlPrimitiveValue, normalized[0]!)

@@ -190,6 +190,8 @@ Defined in the project's `project.config.ts`, one array per sketch:
 ```
 
 Groups: `{ type: 'group', id, label, defaultOpen, controls: [...] }`.
+Types: `slider`, `toggle`, `select`, `color`, `text` (`multiline` for a
+textarea), `checkbox-group`, `color-list` — see `types/project.ts`.
 `randomize: true` opts a control into the randomise button.
 `locked: true` (with `randomize`) starts it locked; `randomRange` limits what
 the randomise button picks.

@@ -220,6 +220,26 @@
               </button>
             </div>
 
+            <!-- Text -->
+            <textarea
+              v-else-if="control.type === 'text' && control.multiline"
+              :value="controlValues[control.key] as string"
+              :placeholder="control.placeholder"
+              rows="3"
+              @input="updateControl(control.key, ($event.target as HTMLTextAreaElement).value, { history: 'replace' })"
+              @change="commitControl(control.key)"
+              class="control-input-surface w-full px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-foreground font-medium"
+            />
+            <input
+              v-else-if="control.type === 'text'"
+              type="text"
+              :value="controlValues[control.key] as string"
+              :placeholder="control.placeholder"
+              @input="updateControl(control.key, ($event.target as HTMLInputElement).value, { history: 'replace' })"
+              @change="commitControl(control.key)"
+              class="control-input-surface w-full px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-foreground font-medium"
+            />
+
             <!-- Color -->
             <input
               v-else-if="control.type === 'color'"
