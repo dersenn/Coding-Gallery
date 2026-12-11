@@ -735,6 +735,48 @@ const TOTTEM_CONTROLS: ProjectControlDefinition[] = [
   },
 ]
 
+/** One card line: font + pen width, keys prefixed `line<n>`. */
+const cardLineControls = (n: number, font: string, penMm: number): ProjectControlDefinition => ({
+  id: `line-${n}`,
+  label: `Line ${n}`,
+  type: 'group',
+  collapsible: true,
+  defaultOpen: n <= 3,
+  controls: [
+    {
+      key: `line${n}Font`,
+      label: 'Font',
+      type: 'select',
+      default: font,
+      randomize: true,
+      options: FONT_NAMES.map(name => ({ label: fontLabel(name), value: name })),
+    },
+    { key: `line${n}PenMm`, label: 'Pen width (mm)', type: 'slider', default: penMm, min: 0.05, max: 3, step: 0.05 },
+  ]
+})
+
+const HERSHEY_CARD_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'layout',
+    label: 'Layout',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'text', label: 'Text (one word per line)', type: 'text', multiline: true, default: 'Happy Birthday to you' },
+      { key: 'capMm', label: 'Cap height (mm)', type: 'slider', default: 16, min: 4, max: 40, step: 0.5 },
+      { key: 'leadingMm', label: 'Line step (mm)', type: 'slider', default: 24, min: 4, max: 60, step: 0.5 },
+      { key: 'opticalMm', label: 'Optical lift (mm)', type: 'slider', default: 4, min: -20, max: 20, step: 0.5 },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+  cardLineControls(1, 'HersheyScript1', 0.8),
+  cardLineControls(2, 'EMSHerculean', 1.2),
+  cardLineControls(3, 'HersheySerifMedItalic', 0.5),
+  cardLineControls(4, 'EMSLeague', 0.8),
+  cardLineControls(5, 'HersheyGothEnglish', 0.5),
+]
+
 const metadata = {
   "id": "on-lines",
   "title": "On Lines",
@@ -926,6 +968,18 @@ const SKETCHES: ProjectSketchDefinition[] = [
     },
     module: './sketches/tottem-svg.js',
     controls: TOTTEM_CONTROLS,
+    actions: SVG_ACTIONS,
+  },
+  {
+    id: 'hershey-card-svg',
+    label: 'Hershey Card',
+    technique: 'svg',
+    container: {
+      print: { width: 105, height: 148, unit: 'mm', dpi: 25.4, bleed: 0, margin: [8, 8, 8, 8], target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/hershey-card-svg.js',
+    controls: HERSHEY_CARD_CONTROLS,
     actions: SVG_ACTIONS,
   },
 ]
