@@ -121,8 +121,10 @@ function lowerRuns(pts) {
 /**
  * The visible bark front, repeated downwards every `band` down to `height`.
  * Copy at depth d is shifted by offset · noise(x, d), so neighbouring copies
- * move together and the spacing breathes. Copies stay below half their depth
- * (clear of the rim) and above the bottom edge, which is drawn clean.
+ * move together and the spacing breathes. The offset fades in below the rim
+ * and out towards the bottom edge (over `fade`), so the first and last copies
+ * follow the outline. Clamped as a safety: below half their depth (clear of
+ * the rim) and above the bottom edge, which is drawn clean.
  * Gaps come from noise stretched vertically.
  */
 function buildSide({ contour, height, band, offset, offsetScaleX, offsetScaleY, gaps, gapScaleX, gapScaleY, utils }) {
@@ -131,11 +133,15 @@ function buildSide({ contour, height, band, offset, offsetScaleX, offsetScaleY, 
   const shift = (run, dy) => run.map(p => ({ x: p.x, y: p.y + dy(p) }))
 
   const copies = Math.floor(height / band - 0.5)
+  const fade = Math.min(offset * 3, height / 2)
+  const smooth = t => t * t * (3 - 2 * t)
+  const taper = d => fade > 0 ? smooth(Math.min(1, d / fade, (height - d) / fade)) : 0
   const threshold = gaps * 2 - 1 // gaps 0 → keep all, 1 → keep none
   const lines = []
   for (let k = 1; k <= copies; k++) {
     const d = k * band
-    const dy = p => Math.min(height, Math.max(d * 0.5, d + offset * simplex2(p.x * offsetScaleX, d * offsetScaleY + 200)))
+    const amp = offset * taper(d)
+    const dy = p => Math.min(height, Math.max(d * 0.5, d + amp * simplex2(p.x * offsetScaleX, d * offsetScaleY + 200)))
     const wobbled = runs.map(run => shift(run, dy))
     lines.push(...gate(wobbled, (x, y) => simplex2(x * gapScaleX, y * gapScaleY + 50) > threshold))
   }

@@ -12,10 +12,9 @@ import { gate, toPathData } from '../../projects/on-lines/lib/textures.js'
 //   slowly from year to year → young rings stay round, bumps build up outwards
 // - bark: the outermost ring pushed out by a noisy bark thickness
 // - side: the front part of the bark contour (its lower envelope on screen),
-//   repeated downwards. A 2D noise field over the side (x across, depth down,
-//   both in mm) pushes each copy up or down: where it pulls copies together
-//   the side gets darker, where it spreads them it gets lighter. Gaps from
-//   vertically stretched noise read as fissures
+//   repeated downwards, each copy a noisy step below the previous one: small
+//   steps → darker, large steps → lighter. Gaps from vertically stretched
+//   noise read as fissures
 // Projection: face point at angle θ, radius r → (r cos θ, r sin θ · sin(view));
 // a height h on the side → h · cos(view). θ = 90° is the front.
 // Two pens: `rings` and `bark`.
@@ -119,32 +118,45 @@ function lowerRuns(pts) {
 }
 
 /**
- * The visible bark front, repeated downwards every `band` down to `height`.
- * Copy at depth d is shifted by offset · noise(x, d), so neighbouring copies
- * move together and the spacing breathes. Copies stay below half their depth
- * (clear of the rim) and above the bottom edge, which is drawn clean.
+ * The visible bark front, repeated downwards. Each copy is the one above plus
+ * a step of band · (1 + variation · noise(x, depth)), so it starts right at
+ * the rim and copies can't cross (variation < 1). Small steps → darker,
+ * large steps → lighter. Columns add up to different totals; `bottomVar`
+ * blends from all columns rescaled to `height` (0, bottom = top outline) to
+ * the raw sums (1). The bottom edge is the last copy, ungated.
  * Gaps come from noise stretched vertically.
  */
-function buildSide({ contour, height, band, offset, offsetScaleX, offsetScaleY, gaps, gapScaleX, gapScaleY, utils }) {
-  const { simplex2 } = shortcuts(utils)
+function buildSide({ contour, height, band, variation, scaleX, scaleY, bottomVar, gaps, gapScaleX, gapScaleY, utils }) {
+  const { simplex2, lerp } = shortcuts(utils)
   const runs = lowerRuns(contour).map(run => run.map(i => contour[i]))
-  const shift = (run, dy) => run.map(p => ({ x: p.x, y: p.y + dy(p) }))
+  const count = Math.max(1, Math.round(height / band))
 
-  const copies = Math.floor(height / band - 0.5)
-  const threshold = gaps * 2 - 1 // gaps 0 → keep all, 1 → keep none
-  const lines = []
-  for (let k = 1; k <= copies; k++) {
-    const d = k * band
-    const dy = p => Math.min(height, Math.max(d * 0.5, d + offset * simplex2(p.x * offsetScaleX, d * offsetScaleY + 200)))
-    const wobbled = runs.map(run => shift(run, dy))
-    lines.push(...gate(wobbled, (x, y) => simplex2(x * gapScaleX, y * gapScaleY + 50) > threshold))
+  // depth of every copy below the rim at x, accumulated step by step
+  const depthsAt = x => {
+    const ds = []
+    let d = 0
+    for (let k = 1; k <= count; k++) {
+      d += band * (1 + variation * simplex2(x * scaleX, k * band * scaleY + 200))
+      ds.push(d)
+    }
+    const s = lerp(height / d, 1, bottomVar)
+    return ds.map(d => d * s)
   }
 
-  // bottom edge and silhouettes
-  lines.push(...runs.map(run => shift(run, () => height)))
+  const columns = runs.map(run => run.map(p => ({ p, ds: depthsAt(p.x) })))
+  const copy = k => columns.map(col => col.map(({ p, ds }) => ({ x: p.x, y: p.y + ds[k] })))
+  const threshold = gaps * 2 - 1 // gaps 0 → keep all, 1 → keep none
+
+  const lines = []
+  for (let k = 0; k < count - 1; k++) {
+    lines.push(...gate(copy(k), (x, y) => simplex2(x * gapScaleX, y * gapScaleY + 50) > threshold))
+  }
+
+  // bottom edge = last copy, ungated; silhouettes run down to it
+  lines.push(...copy(count - 1))
   const xs = contour.map(p => p.x)
   ;[contour[xs.indexOf(Math.min(...xs))], contour[xs.indexOf(Math.max(...xs))]].forEach(p => {
-    lines.push([p, { x: p.x, y: p.y + height }])
+    lines.push([p, { x: p.x, y: p.y + depthsAt(p.x)[count - 1] }])
   })
 
   return lines
@@ -207,9 +219,10 @@ export function draw(context) {
     contour: barkLine,
     height: sideHeight,
     band: mm(c.bandMm),
-    offset: mm(c.offsetMm),
-    offsetScaleX: c.offsetScaleX,
-    offsetScaleY: c.offsetScaleY,
+    variation: c.variation,
+    scaleX: c.variationScaleX,
+    scaleY: c.variationScaleY,
+    bottomVar: c.bottomVar,
     gaps: c.gaps,
     gapScaleX: c.gapScaleX,
     gapScaleY: c.gapScaleY,
