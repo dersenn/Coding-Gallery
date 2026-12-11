@@ -11,11 +11,17 @@ import { gate, toPathData } from '../lib/textures.js'
 //   plus noise sampled at the ring's position on the face (mm), drifting
 //   slowly from year to year → young rings stay round, bumps build up outwards
 // - bark: the outermost ring pushed out by a noisy bark thickness
-// - side: the front part of the bark contour (its lower envelope on screen),
-//   repeated downwards. A 2D noise field over the side (x across, depth down,
-//   both in mm) pushes each copy up or down: where it pulls copies together
-//   the side gets darker, where it spreads them it gets lighter. Gaps from
-//   vertically stretched noise read as fissures
+// - side: copies of the bark contour, dropped down the side. Each copy is a
+//   variation of the contour on the log itself (face space), relative to
+//   the rim so the first copy starts exactly there:
+//   - twist: the whole contour turns a little (noise over height) → bumps
+//     wander sideways down the log, like spiral grain
+//   - breathe: the contour gets slightly fatter or thinner (noise over height)
+//   - slide: points move along the circumference (noise over angle and
+//     height) → ridges that drift and merge
+//   Visibility: a running lower envelope on screen (rim, then every copy);
+//   a copy only shows where it lies below everything above it.
+//   Gaps from vertically stretched noise read as fissures
 // Projection: face point at angle θ, radius r → (r cos θ, r sin θ · sin(view));
 // a height h on the side → h · cos(view). θ = 90° is the front.
 // Two pens: `rings` and `bark`.
@@ -86,74 +92,111 @@ function project(radii, angles, center, squash) {
   }))
 }
 
-/**
- * Index runs of the closed contour that lie on its lower envelope (nothing of
- * the contour below them in their column). Exactly what stays visible when
- * the contour is extruded straight down.
- */
-function lowerRuns(pts) {
-  const n = pts.length
-  const lowestAt = (x) => {
-    let y = -Infinity
-    for (let i = 0; i < n; i++) {
-      const p = pts[i], q = pts[(i + 1) % n]
-      if ((p.x <= x) !== (q.x <= x)) y = Math.max(y, p.y + (x - p.x) / (q.x - p.x) * (q.y - p.y))
-    }
-    return y
-  }
-  const visible = pts.map(p => p.y >= lowestAt(p.x) - 1e-6)
+const close = pts => [...pts, pts[0]]
 
-  // start at a hidden point so no run wraps around the seam
+const BIN = 0.1  // mm, x resolution of the occlusion envelope
+const TOL = 0.02 // mm, tolerance for "on the envelope"
+
+/** Lower envelope on screen: the lowest y seen per x column, BIN mm apart. */
+function makeEnvelope(x0, x1) {
+  return { x0, ys: new Float64Array(Math.ceil((x1 - x0) / BIN) + 2).fill(-Infinity) }
+}
+
+/** Push the envelope down to a polyline's segments. */
+function raiseEnvelope(env, pts) {
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p = pts[i], q = pts[i + 1]
+    if (p.x === q.x) continue
+    const j0 = Math.max(0, Math.ceil((Math.min(p.x, q.x) - env.x0) / BIN))
+    const j1 = Math.min(env.ys.length - 1, Math.floor((Math.max(p.x, q.x) - env.x0) / BIN))
+    for (let j = j0; j <= j1; j++) {
+      const y = p.y + (env.x0 + j * BIN - p.x) / (q.x - p.x) * (q.y - p.y)
+      if (y > env.ys[j]) env.ys[j] = y
+    }
+  }
+}
+
+function envelopeAt(env, x) {
+  const f = (x - env.x0) / BIN
+  const j = Math.floor(f)
+  const a = env.ys[j] ?? -Infinity, b = env.ys[j + 1] ?? -Infinity
+  if (a === -Infinity || b === -Infinity) return Math.max(a, b)
+  return a + (b - a) * (f - j)
+}
+
+/** Runs of consecutive visible points of a closed contour, as polylines. */
+function visibleRuns(pts, visible) {
+  const n = pts.length
   const start = visible.indexOf(false)
-  if (start < 0) return [pts.map((_, i) => i)]
+  if (start < 0) return [close(pts)]
   const runs = []
   let run = null
   for (let k = 1; k <= n; k++) {
     const i = (start + k) % n
     if (visible[i]) {
       if (!run) { run = []; runs.push(run) }
-      run.push(i)
+      run.push(pts[i])
     } else run = null
   }
   return runs.filter(r => r.length > 1)
 }
 
 /**
- * The visible bark front, repeated downwards every `band` down to `height`.
- * Copy at depth d is shifted by offset · noise(x, d), so neighbouring copies
- * move together and the spacing breathes. The offset fades in below the rim
- * and out towards the bottom edge (over `fade`), so the first and last copies
- * follow the outline. Clamped as a safety: below half their depth (clear of
- * the rim) and above the bottom edge, which is drawn clean.
- * Gaps come from noise stretched vertically.
+ * Copies of the bark contour every `band` down to `height`, plus the bottom
+ * edge (last copy, ungated) and both silhouettes. All variation is measured
+ * from the rim (noise(d) - noise(0)), so the first copy hugs it.
  */
-function buildSide({ contour, height, band, offset, offsetScaleX, offsetScaleY, gaps, gapScaleX, gapScaleY, utils }) {
-  const { simplex2 } = shortcuts(utils)
-  const runs = lowerRuns(contour).map(run => run.map(i => contour[i]))
-  const shift = (run, dy) => run.map(p => ({ x: p.x, y: p.y + dy(p) }))
+function buildSide({ angles, bark, pith, squash, height, band, twist, breathe, heightScale, slide, slideScaleX, slideScaleY, gaps, gapScaleX, gapScaleY, utils }) {
+  const { simplex2, simplex3 } = shortcuts(utils)
+  const R = bark.reduce((s, r) => s + r, 0) / bark.length
 
-  const copies = Math.floor(height / band - 0.5)
-  const fade = Math.min(offset * 3, height / 2)
-  const smooth = t => t * t * (3 - 2 * t)
-  const taper = d => fade > 0 ? smooth(Math.min(1, d / fade, (height - d) / fade)) : 0
-  const threshold = gaps * 2 - 1 // gaps 0 → keep all, 1 → keep none
-  const lines = []
-  for (let k = 1; k <= copies; k++) {
-    const d = k * band
-    const amp = offset * taper(d)
-    const dy = p => Math.min(height, Math.max(d * 0.5, d + amp * simplex2(p.x * offsetScaleX, d * offsetScaleY + 200)))
-    const wobbled = runs.map(run => shift(run, dy))
-    lines.push(...gate(wobbled, (x, y) => simplex2(x * gapScaleX, y * gapScaleY + 50) > threshold))
+  const along = (d, z) => simplex2(d * heightScale, z) - simplex2(0, z)
+  const around = (a, d) => {
+    const x = Math.cos(a) * R * slideScaleX, y = Math.sin(a) * R * slideScaleX
+    return simplex3(x, y, d * slideScaleY) - simplex3(x, y, 0)
   }
 
-  // bottom edge and silhouettes
-  lines.push(...runs.map(run => shift(run, () => height)))
-  const xs = contour.map(p => p.x)
-  ;[contour[xs.indexOf(Math.min(...xs))], contour[xs.indexOf(Math.max(...xs))]].forEach(p => {
-    lines.push([p, { x: p.x, y: p.y + height }])
+  const copyAt = d => {
+    const turn = twist * along(d, 0)
+    const scale = 1 + breathe * along(d, 100)
+    const as = angles.map(a => a + turn + slide * around(a, d))
+    return project(bark.map(r => r * scale), as, { x: pith.x, y: pith.y + d }, squash)
+  }
+
+  const rim = project(bark, angles, pith, squash)
+  const xs = rim.map(p => p.x)
+  const x0 = Math.min(...xs) - R, x1 = Math.max(...xs) + R
+  const env = makeEnvelope(x0, x1)
+  raiseEnvelope(env, close(rim))
+
+  const extremes = pts => {
+    const px = pts.map(p => p.x)
+    return [pts[px.indexOf(Math.min(...px))], pts[px.indexOf(Math.max(...px))]]
+  }
+  const [left, right] = extremes(rim).map(p => [p])
+
+  const copies = Math.floor(height / band - 0.5)
+  const depths = [...Array.from({ length: copies }, (_, k) => (k + 1) * band), height]
+  const threshold = gaps * 2 - 1 // gaps 0 → keep all, 1 → keep none
+
+  const lines = []
+  depths.forEach((d, k) => {
+    const pts = copyAt(d)
+    const own = makeEnvelope(x0, x1)
+    raiseEnvelope(own, close(pts))
+
+    const visible = pts.map(p => p.y >= Math.max(envelopeAt(env, p.x), envelopeAt(own, p.x)) - TOL)
+    const runs = visibleRuns(pts, visible)
+    const isBottom = k === depths.length - 1
+    lines.push(...(isBottom ? runs : gate(runs, (x, y) => simplex2(x * gapScaleX, y * gapScaleY + 50) > threshold)))
+
+    const [l, r] = extremes(pts)
+    left.push(l)
+    right.push(r)
+    own.ys.forEach((y, j) => { if (y > env.ys[j]) env.ys[j] = y })
   })
 
-  return lines
+  return [...lines, left, right]
 }
 
 
@@ -209,13 +252,20 @@ export function draw(context) {
 
   // SIDE
 
+  const deg = Math.PI / 180
   const side = buildSide({
-    contour: barkLine,
+    angles,
+    bark,
+    pith,
+    squash,
     height: sideHeight,
     band: mm(c.bandMm),
-    offset: mm(c.offsetMm),
-    offsetScaleX: c.offsetScaleX,
-    offsetScaleY: c.offsetScaleY,
+    twist: c.twistDeg * deg,
+    breathe: c.breathe,
+    heightScale: c.heightScale,
+    slide: c.slideDeg * deg,
+    slideScaleX: c.slideScaleX,
+    slideScaleY: c.slideScaleY,
     gaps: c.gaps,
     gapScaleX: c.gapScaleX,
     gapScaleY: c.gapScaleY,
@@ -228,7 +278,6 @@ export function draw(context) {
   // Paper colour via CSS, not a <rect> (it would be plotted).
   svg.stage.style.background = theme.white
 
-  const close = pts => [...pts, pts[0]]
   const pens = { rings: group('rings', svg.stage), bark: group('bark', svg.stage) }
 
   pens.rings.append(svg.path(toPathData(ringLines.map(close)), 'none', theme.black, mm(c.ringPenMm)))
