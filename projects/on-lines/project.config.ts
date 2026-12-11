@@ -685,6 +685,56 @@ const AB_VIA_C_CONTROLS: ProjectControlDefinition[] = [
   },
 ]
 
+const TOTTEM_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'pillar',
+    label: 'Pillar',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'segments', label: 'Segments', type: 'slider', default: 7, min: 3, max: 12, step: 1, randomize: true },
+      { key: 'lineGapMm', label: 'Line gap, dense side (mm)', type: 'slider', default: 0.7, min: 0.3, max: 3, step: 0.05 },
+      {
+        key: 'denseSide',
+        label: 'Dense side',
+        type: 'select',
+        default: 'random',
+        options: [
+          { label: 'Random', value: 'random' },
+          { label: 'Left', value: 'left' },
+          { label: 'Right', value: 'right' },
+          { label: 'Alternate', value: 'alternate' },
+        ]
+      },
+      { key: 'fade', label: 'Fade curve', type: 'slider', default: 1.5, min: 0.3, max: 4, step: 0.1, randomize: true },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.45, min: 0.05, max: 1.5, step: 0.05 },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+  {
+    id: 'background',
+    label: 'Background',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      {
+        key: 'bgTexture',
+        label: 'Texture',
+        type: 'select',
+        default: 'dots-grid',
+        options: PRESETS.map(p => ({ label: p.label, value: p.id })),
+      },
+      { key: 'bgFade', label: 'Fade towards pillar', type: 'toggle', default: true },
+      { key: 'bgGapMm', label: 'Gap to pillar (mm)', type: 'slider', default: 2, min: 0, max: 10, step: 0.5 },
+      { key: 'bgScale', label: 'Scale', type: 'slider', default: 1, min: 0.4, max: 3, step: 0.05 },
+      { key: 'bgOrganic', label: 'Organic', type: 'slider', default: 1, min: 0, max: 3, step: 0.05 },
+      { key: 'bgPenMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 1.5, step: 0.05 },
+    ]
+  },
+]
+
 const metadata = {
   "id": "on-lines",
   "title": "On Lines",
@@ -864,6 +914,18 @@ const SKETCHES: ProjectSketchDefinition[] = [
     },
     module: './sketches/ab-via-c.js',
     controls: AB_VIA_C_CONTROLS,
+    actions: SVG_ACTIONS,
+  },
+  {
+    id: 'tottem-svg',
+    label: 'tOTTEm',
+    technique: 'svg',
+    container: {
+      print: { width: 210, height: 297, unit: 'mm', dpi: 25.4, bleed: 0, margin: [9, 9, 15, 9], target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/tottem-svg.js',
+    controls: TOTTEM_CONTROLS,
     actions: SVG_ACTIONS,
   },
 ]
