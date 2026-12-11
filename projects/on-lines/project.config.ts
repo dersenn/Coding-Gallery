@@ -777,6 +777,56 @@ const HERSHEY_CARD_CONTROLS: ProjectControlDefinition[] = [
   cardLineControls(5, 'HersheyGothEnglish', 0.5),
 ]
 
+const LOG_01_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'log',
+    label: 'Log',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'diameterMm', label: 'Diameter (mm)', type: 'slider', default: 111, min: 20, max: 124, step: 1 },
+      { key: 'heightMm', label: 'Height (mm)', type: 'slider', default: 119, min: 0, max: 200, step: 1 },
+      { key: 'view', label: 'View angle (°)', type: 'slider', default: 30, min: 5, max: 90, step: 1 },
+      { key: 'barkMm', label: 'Bark (mm)', type: 'slider', default: 4, min: 0, max: 10, step: 0.25 },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+  {
+    id: 'rings',
+    label: 'Rings',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'rings', label: 'Rings', type: 'slider', default: 42, min: 3, max: 200, step: 1 },
+      { key: 'growth', label: 'Growth variation', type: 'slider', default: 1, min: 0, max: 1, step: 0.01, randomize: true },
+      { key: 'ecc', label: 'Eccentricity', type: 'slider', default: 0.15, min: 0, max: 0.9, step: 0.01, randomize: true },
+      { key: 'wobble', label: 'Wobble', type: 'slider', default: 0.22, min: 0, max: 1.5, step: 0.01, randomize: true },
+      { key: 'wobbleScale', label: 'Wobble scale (1/mm)', type: 'slider', default: 0.04, min: 0.005, max: 0.3, step: 0.005, randomize: true },
+      { key: 'drift', label: 'Drift per year', type: 'slider', default: 0.29, min: 0, max: 0.3, step: 0.005, randomize: true },
+      { key: 'ringPenMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 1.5, step: 0.05 },
+    ]
+  },
+  {
+    id: 'side',
+    label: 'Side',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'bandMm', label: 'Band spacing (mm)', type: 'slider', default: 0.4, min: 0.3, max: 6, step: 0.1 },
+      { key: 'offsetMm', label: 'Offset (mm)', type: 'slider', default: 3, min: 0, max: 20, step: 0.1, randomize: true },
+      { key: 'offsetScaleX', label: 'Offset scale X (1/mm)', type: 'slider', default: 0.03, min: 0.001, max: 0.5, step: 0.001, randomize: true },
+      { key: 'offsetScaleY', label: 'Offset scale Y (1/mm)', type: 'slider', default: 0.06, min: 0.001, max: 0.5, step: 0.001, randomize: true },
+      { key: 'gaps', label: 'Gaps', type: 'slider', default: 0.1, min: 0, max: 1, step: 0.01, randomize: true },
+      { key: 'gapScaleX', label: 'Gap scale X (1/mm)', type: 'slider', default: 0.83, min: 0.01, max: 2, step: 0.01, randomize: true },
+      { key: 'gapScaleY', label: 'Gap scale Y (1/mm)', type: 'slider', default: 0.05, min: 0.005, max: 0.5, step: 0.005, randomize: true },
+      { key: 'barkPenMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 1.5, step: 0.05 },
+    ]
+  },
+]
+
 const metadata = {
   "id": "on-lines",
   "title": "On Lines",
@@ -980,6 +1030,18 @@ const SKETCHES: ProjectSketchDefinition[] = [
     },
     module: './sketches/hershey-card-svg.js',
     controls: HERSHEY_CARD_CONTROLS,
+    actions: SVG_ACTIONS,
+  },
+  {
+    id: 'log-01',
+    label: 'Log 01',
+    technique: 'svg',
+    container: {
+      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, margin: [12, 12, 18, 12], target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/log-01.js',
+    controls: LOG_01_CONTROLS,
     actions: SVG_ACTIONS,
   },
 ]
