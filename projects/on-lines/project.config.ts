@@ -476,6 +476,67 @@ const WATER_LINES_CONTROLS: ProjectControlDefinition[] = [
   },
 ]
 
+const WATER_LINES_02_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'lines',
+    label: 'Lines',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'rows', label: 'Lines (rows)', type: 'slider', default: 210, min: 10, max: 300, step: 1 },
+      { key: 'cols', label: 'Steps per line (cols)', type: 'slider', default: 270, min: 10, max: 400, step: 1 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.45, min: 0.05, max: 2, step: 0.05 },
+      { key: 'overprint', label: 'Simulate overprint', type: 'toggle', default: true },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+  {
+    id: 'noise',
+    label: 'Noise (colour + warp)',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'scale', label: 'Scale (1/mm)', type: 'slider', default: 0.015, min: 0.002, max: 0.2, step: 0.001, randomize: true },
+      { key: 'stretchX', label: 'Stretch X', type: 'slider', default: 0.6, min: 0.05, max: 5, step: 0.05, randomize: true },
+      { key: 'stretchY', label: 'Stretch Y', type: 'slider', default: 1.8, min: 0.05, max: 5, step: 0.05, randomize: true },
+      { key: 'octaves', label: 'Octaves', type: 'slider', default: 2, min: 1, max: 6, step: 1, randomize: true },
+      { key: 'lacunarity', label: 'Lacunarity', type: 'slider', default: 2.0, min: 1.2, max: 4.0, step: 0.1, visibleWhenSelectKey: 'octaves', visibleWhenSelectValues: [2, 3, 4, 5, 6] },
+      { key: 'persistence', label: 'Persistence', type: 'slider', default: 0.45, min: 0.1, max: 0.95, step: 0.05, visibleWhenSelectKey: 'octaves', visibleWhenSelectValues: [2, 3, 4, 5, 6] },
+    ]
+  },
+  {
+    id: 'depth',
+    label: 'Depth (top far → bottom near)',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'depthCurve', label: 'Depth curve', type: 'slider', default: 1, min: 0.2, max: 4, step: 0.05 },
+      { key: 'contrastTop', label: 'Contrast top', type: 'slider', default: 1, min: 0.1, max: 5, step: 0.05, randomize: true },
+      { key: 'contrastBottom', label: 'Contrast bottom', type: 'slider', default: 1, min: 0.1, max: 5, step: 0.05, randomize: true },
+      { key: 'invertContrast', label: 'Invert contrast', type: 'toggle', default: false },
+      { key: 'growTop', label: 'Band grow top', type: 'slider', default: 0, min: -0.15, max: 0.15, step: 0.005, randomize: true },
+      { key: 'growBottom', label: 'Band grow bottom', type: 'slider', default: 0, min: -0.15, max: 0.15, step: 0.005, randomize: true },
+      { key: 'invertGrow', label: 'Invert band grow', type: 'toggle', default: false },
+    ]
+  },
+  {
+    id: 'warp',
+    label: 'Warp',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'warpAmpMm', label: 'Warp amp (mm)', type: 'slider', default: 1.5, min: 0, max: 30, step: 0.1 },
+      { key: 'penOffset', label: 'Pen offset (noise)', type: 'slider', default: 12, min: 0, max: 300, step: 1 },
+      { key: 'pinEdges', label: 'Pin edges', type: 'toggle', default: true },
+      { key: 'pinFalloff', label: 'Pin falloff', type: 'slider', default: 20, min: 0, max: 80, step: 1, visibleWhenSelectKey: 'pinEdges', visibleWhenSelectValue: true },
+    ]
+  },
+]
+
 const HERSHEY_SPECIMEN_CONTROLS: ProjectControlDefinition[] = [
   {
     id: 'type',
@@ -830,6 +891,69 @@ const LOG_01_CONTROLS: ProjectControlDefinition[] = [
   },
 ]
 
+const CONTOURS_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'shape',
+    label: 'Shape',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      {
+        key: 'shape',
+        label: 'Shape',
+        type: 'select',
+        default: 'rings',
+        options: [
+          { label: 'Noise (terrain)', value: 'noise' },
+          { label: 'Rings (distance to centres)', value: 'rings' },
+          { label: 'Bumps (around centres)', value: 'bumps' },
+          { label: 'Flow (around centres)', value: 'flow' },
+        ]
+      },
+      { key: 'centers', label: 'Centres', type: 'slider', default: 5, min: 1, max: 40, step: 1, randomize: true, visibleWhenSelectKey: 'shape', visibleWhenSelectValues: ['rings', 'bumps', 'flow'] },
+      { key: 'blendMm', label: 'Blend (mm)', type: 'slider', default: 12, min: 0, max: 60, step: 0.5, randomize: true, visibleWhenSelectKey: 'shape', visibleWhenSelectValue: 'rings' },
+      { key: 'radiusMm', label: 'Bump radius (mm)', type: 'slider', default: 14, min: 1, max: 80, step: 0.5, randomize: true, visibleWhenSelectKey: 'shape', visibleWhenSelectValues: ['bumps', 'flow'] },
+      { key: 'heightMm', label: 'Bump height (mm)', type: 'slider', default: 20, min: -60, max: 60, step: 0.5, randomize: true, visibleWhenSelectKey: 'shape', visibleWhenSelectValues: ['bumps', 'flow'] },
+      { key: 'angle', label: 'Angle (°)', type: 'slider', default: 0, min: -90, max: 90, step: 1, randomize: true, visibleWhenSelectKey: 'shape', visibleWhenSelectValues: ['rings', 'bumps', 'flow'] },
+      { key: 'aspect', label: 'Aspect (along angle)', type: 'slider', default: 1, min: 0.2, max: 8, step: 0.05, randomize: true, visibleWhenSelectKey: 'shape', visibleWhenSelectValues: ['rings', 'bumps', 'flow'] },
+    ]
+  },
+  {
+    id: 'noise',
+    label: 'Noise + warp',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'noiseMm', label: 'Noise amp (mm)', type: 'slider', default: 3, min: 0, max: 60, step: 0.5, randomize: true },
+      { key: 'noiseScale', label: 'Noise scale (1/mm)', type: 'slider', default: 0.02, min: 0.002, max: 0.2, step: 0.001, randomize: true },
+      { key: 'warpMm', label: 'Warp amp (mm)', type: 'slider', default: 6, min: 0, max: 80, step: 0.5, randomize: true },
+      { key: 'warpScale', label: 'Warp scale (1/mm)', type: 'slider', default: 0.015, min: 0.002, max: 0.2, step: 0.001, randomize: true },
+      { key: 'octaves', label: 'Octaves', type: 'slider', default: 2, min: 1, max: 6, step: 1, randomize: true },
+      { key: 'lacunarity', label: 'Lacunarity', type: 'slider', default: 2.0, min: 1.2, max: 4.0, step: 0.1, visibleWhenSelectKey: 'octaves', visibleWhenSelectValues: [2, 3, 4, 5, 6] },
+      { key: 'persistence', label: 'Persistence', type: 'slider', default: 0.5, min: 0.1, max: 0.95, step: 0.05, visibleWhenSelectKey: 'octaves', visibleWhenSelectValues: [2, 3, 4, 5, 6] },
+    ]
+  },
+  {
+    id: 'lines',
+    label: 'Lines',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'levelMm', label: 'Level spacing (mm)', type: 'slider', default: 2, min: 0.5, max: 20, step: 0.1 },
+      { key: 'levelOffset', label: 'Level offset', type: 'slider', default: 0, min: 0, max: 1, step: 0.01, randomize: true },
+      { key: 'contrast', label: 'Band contrast', type: 'slider', default: 1, min: 0.1, max: 5, step: 0.1, randomize: true },
+      { key: 'minLenMm', label: 'Min line length (mm)', type: 'slider', default: 2, min: 0, max: 30, step: 0.5 },
+      { key: 'resMm', label: 'Resolution (mm)', type: 'slider', default: 0.75, min: 0.4, max: 4, step: 0.05 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.3, min: 0.05, max: 2, step: 0.05 },
+      { key: 'overprint', label: 'Simulate overprint', type: 'toggle', default: true },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+]
+
 const metadata = {
   "id": "on-lines",
   "title": "On Lines",
@@ -877,6 +1001,18 @@ const SKETCHES: ProjectSketchDefinition[] = [
     },
     module: './sketches/water-lines-svg.js',
     controls: WATER_LINES_CONTROLS,
+    actions: SVG_ACTIONS,
+  },
+  {
+    id: 'water-lines-02',
+    label: 'Water Lines 02',
+    technique: 'svg',
+    container: {
+      print: { width: 105, height: 148, unit: 'mm', dpi: 25.4, bleed: 0, margin: [6, 6, 9, 6], target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/water-lines-02.js',
+    controls: WATER_LINES_02_CONTROLS,
     actions: SVG_ACTIONS,
   },
   {
@@ -1045,6 +1181,18 @@ const SKETCHES: ProjectSketchDefinition[] = [
     },
     module: './sketches/log-01.js',
     controls: LOG_01_CONTROLS,
+    actions: SVG_ACTIONS,
+  },
+  {
+    id: 'contours-svg',
+    label: 'Contours',
+    technique: 'svg',
+    container: {
+      print: { width: 148, height: 210, unit: 'mm', dpi: 25.4, bleed: 0, margin: [12, 12, 18, 12], target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/contours-svg.js',
+    controls: CONTOURS_CONTROLS,
     actions: SVG_ACTIONS,
   },
 ]

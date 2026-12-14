@@ -75,6 +75,19 @@ Central list of reusable utility candidates discovered during sketch migrations.
   - Seen in: `docs/audits/BALLOONEY_MIGRATION_AUDIT.md`
   - Notes: keep deterministic by always using framework seeded random source.
 
+- ID: `polyline-spline-smoothing`
+  - Status: `candidate`
+  - Priority: **medium**
+  - Need: smooth straight-segment polylines into cubic splines while keeping deliberate corners sharp, e.g. `smoothPathData(lines, { tension, cornerDeg })` → path `d`. First use: the Hershey/EMS fonts, which are straight segments only (no curve commands in any file, EMS included).
+  - Seen in: design discussion for `projects/on-lines/sketches/hershey-card-svg.js` / `hershey-specimen-svg.js` (output of `lib/hershey` `text()`). Not implemented yet.
+  - Notes:
+    - Build on `Path(pts).buildSpline(t, close)` from `utils/svg.ts` (same as `fabric-01`).
+    - Corners: split each polyline where the turn angle exceeds `cornerDeg` (~60°), spline each run on its own; runs share the corner point, so it stays sharp (foot of L, arms of E, spur of G).
+    - `buildSpline` needs ≥ 3 points — 2-point runs (bars, crossbars) stay `M … L`. Worth hardening `buildSpline` itself for short input.
+    - Closed strokes (first point = last, e.g. O / o / 0) with no corners: drop the duplicate end point and pass `close: true`, otherwise the seam kinks.
+    - Hershey 1 faces are coarse (~4–8 points per bowl): high tension overshoots and wobbles, so tension stays a control.
+    - Generic, not font-specific → `utils/`, not `lib/hershey` (which stays polylines-out). Specimen and card sketches would be the first users.
+
 ### Cell and grid
 
 - ID: `cell-standalone-methods`
@@ -131,6 +144,13 @@ Central list of reusable utility candidates discovered during sketch migrations.
   - Need: extend line-division helper to support interior-point sampling modes beyond uniform spacing (for example deterministic random sorted samples along the segment).
   - Seen in: `../svg-stuff/assets/js/engine.js` (legacy `divLength(..., t='RND')`), `../svg-stuff/mesh-01/sketch.js`
   - Notes: implemented as options-object extension on `utils.math.divLength` with modes: `uniform`, `randomGaps`, `randomSorted`, `gapAscending`, `gapDescending`, `curve`, `fibonacci`; output remains ordered along the source segment.
+
+- ID: `contours`
+  - Status: `candidate`
+  - Priority: **low**
+  - Need: iso-lines of a scalar field: `sampleField(f, rect + step)` and `contour(field, level)` → oriented polylines (marching squares, saddles by cell mean, crossings keyed by lattice edge so chaining is exact).
+  - Seen in: `projects/on-lines/lib/contours.js`, used by `contours-svg.js`
+  - Notes: already pure and framework-free, lives in the On Lines lib for now. Promote to `utils/` once a sketch outside On Lines needs it (water / foam in `this-is-water`, the Voronoi blobs). Lines run with the inside on their right, which is what a later "hatch between two levels" would build on.
 
 ### Canvas and layout
 
