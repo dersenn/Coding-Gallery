@@ -8,12 +8,18 @@ import { shortcuts } from '~/utils/shortcuts'
 //
 // What changes: a pen no longer draws every row. Each pen draws every
 // `every`th row, starting at row `phase`. All pens are equal and interleaved
-// (every 4), so overlaps add up instead of doubling:
-//   1 pen 1/4 · 2 pens 1/2 · 3 pens 3/4 · all four = every row (highlights)
-// Phases go 0 / 2 / 1 / 3 so the build-up stays evenly spaced (blue + orange
-// = every other row, not pairs).
+// (every 5), so overlaps add up instead of doubling: 1/5 per pen, all five =
+// every row. Phases 0 / 2 / 4 / 1 / 3 keep the build-up roughly even.
 // With penOffset the interleaved lines drift against each other, so overlaps
 // show as wiggle / graduation instead of doubled lines.
+//
+// ROWS — a pen can claim more than its own row: `rows` = how many of the
+// `every` row slots it takes, filled in order own phase, +1, −1, +2, −2.
+// A band can ramp it, `rows: [atFrom, atTo]`, lerped by the cell's position
+// in the band and rounded, so density grows or fades inside a band.
+// Inner (lighter) pens win contested rows; each cell's row goes to one pen,
+// so nothing doubles up. Ramps on the outer pens give layering: blue thickens
+// where it's alone, then gets eaten row by row as the lighter pens come in.
 //
 // Negative logic is done in the BANDS distribution: more lines = lighter.
 // Bands are nested — each pen's ranges sit inside the previous pen's — so a
@@ -23,52 +29,73 @@ import { shortcuts } from '~/utils/shortcuts'
 // Band grow therefore flips meaning: growing widens overlaps → lighter.
 //
 // Preview: `negative` = dark paper, `mono` = all pens one colour (white on dark,
-// black on white); with mono off, pens use their palette colours, overprint
-// as screen (negative) or multiply.
+// black on white); with mono off, pens use their `color` (approximate Posca
+// hex, screen only), overprint as screen (negative) or multiply.
 // Units: viewBox is in mm (print target svg @ 25.4 dpi).
 
 
 
-// PENS — one layer each, named after their preview colour. `color` indexes
-// theme.palette (preview only, mono off; names follow the light theme).
+// PENS — one layer each, Posca PC-5M, build-up from darkest to lightest.
+// `color`: approximate hex for the screen preview only (mono off).
 // `every` / `phase`: draws rows where (row - phase) % every === 0.
-// Pick phases that don't share rows, or overlapping pens double up.
+// All pens share `every`; phases must differ. Order = priority: later pens
+// (inner, lighter) win contested rows.
 
 const PENS = [
-  { id: 'blue', color: 4, every: 4, phase: 0 }, // rows 0, 4, 8 …
-  { id: 'orange', color: 3, every: 4, phase: 2 }, // rows 2, 6, 10 …
-  { id: 'green', color: 1, every: 4, phase: 1 }, // rows 1, 5, 9 …
-  { id: 'navy', color: 2, every: 4, phase: 3 }, // rows 3, 7, 11 …
+  { id: 'blue',            color: '#1f5fb4', every: 5, phase: 0 }, // rows 0, 5, 10 …
+  { id: 'aqua-green',      color: '#2fb5a6', every: 5, phase: 2 }, // rows 2, 7, 12 …
+  { id: 'sky-blue',        color: '#8cd2ef', every: 5, phase: 4 }, // rows 4, 9, 14 …
+  { id: 'sunshine-yellow', color: '#ffd76a', every: 5, phase: 1 }, // rows 1, 6, 11 …
+  { id: 'white',           color: '#ffffff', every: 5, phase: 3 }, // rows 3, 8, 13 …
 ]
 
 // BANDS — which pen goes where, [from, to) of the normalised noise (0 … 1).
-// Nested: blue widest, then orange, green, navy innermost.
-//   0 – .24    ramp up to full at 0        (blue / orange close → quick jump to 1/2)
-//   .24 – .40  trough, not drawn
-//   .40 – .50  glint: hard edge at .40 (all four start there), fades out to .50
-//   .50 – .76  trough, not drawn            (the bulge of the distribution)
-//   .76 – 1    ramp up to full at 1        (mirror of the first)
+// Nested: blue widest, white innermost (pops). The normalised noise is
+// bell-shaped, so troughs sit on the bulge, highlights in the tails.
+//   0 – .30    ramp up to full at 0        (blue alone .24 – .30)
+//   .30 – .36  trough, not drawn
+//   .36 – .56  glint: blue builds up from .36, hard edge at .40 for the rest,
+//              fades to .50, blue alone again to .56
+//   .56 – .70  trough, not drawn
+//   .70 – 1    ramp up to full at 1        (blue alone .70 – .76)
+// `rows` (optional, default 1): rows of `every` the pen claims, [atFrom, atTo].
+// A pen in several bands takes the largest count.
 
 const BANDS = [
-  { from: 0.00, to: 0.24, pen: 'blue' },
-  { from: 0.40, to: 0.50, pen: 'blue' },
-  { from: 0.76, to: 1.00, pen: 'blue' },
+  { from: 0.00, to: 0.22, pen: 'blue', rows: [4, 4] }, // full blue strength
+  { from: 0.22, to: 0.30, pen: 'blue', rows: [4, 1] }, // short ramp at the trough edge
+  { from: 0.36, to: 0.40, pen: 'blue', rows: [1, 3] },
+  { from: 0.40, to: 0.50, pen: 'blue', rows: [3, 3] },
+  { from: 0.50, to: 0.56, pen: 'blue', rows: [3, 1] },
+  { from: 0.70, to: 0.78, pen: 'blue', rows: [1, 4] },
+  { from: 0.78, to: 1.00, pen: 'blue', rows: [4, 4] },
 
-  { from: 0.00, to: 0.20, pen: 'orange' },
-  { from: 0.40, to: 0.47, pen: 'orange' },
-  { from: 0.80, to: 1.00, pen: 'orange' },
+  { from: 0.00, to: 0.20, pen: 'aqua-green', rows: [3, 1] },
+  { from: 0.40, to: 0.47, pen: 'aqua-green', rows: [3, 1] },
+  { from: 0.80, to: 1.00, pen: 'aqua-green', rows: [1, 3] },
 
-  { from: 0.00, to: 0.12, pen: 'green' },
-  { from: 0.40, to: 0.44, pen: 'green' },
-  { from: 0.88, to: 1.00, pen: 'green' },
+  { from: 0.00, to: 0.14, pen: 'sky-blue', rows: [3, 1] },
+  { from: 0.40, to: 0.45, pen: 'sky-blue', rows: [3, 1] },
+  { from: 0.86, to: 1.00, pen: 'sky-blue', rows: [1, 3] },
 
-  { from: 0.00, to: 0.06, pen: 'navy' },
-  { from: 0.40, to: 0.42, pen: 'navy' },
-  { from: 0.94, to: 1.00, pen: 'navy' },
+  { from: 0.00, to: 0.08, pen: 'sunshine-yellow', rows: [3, 1] },
+  { from: 0.40, to: 0.43, pen: 'sunshine-yellow', rows: [3, 1] },
+  { from: 0.92, to: 1.00, pen: 'sunshine-yellow', rows: [1, 3] },
+
+  { from: 0.00, to: 0.03, pen: 'white', rows: [5, 1] },
+  { from: 0.40, to: 0.41, pen: 'white', rows: [4, 1] },
+  { from: 0.97, to: 1.00, pen: 'white', rows: [1, 5] },
 ]
 
-/** Does this pen draw on grid row `row`? */
-const drawsRow = (pen, row) => (row - pen.phase) % pen.every === 0
+/**
+ * Rank of row slot `slot` for a pen: 0 its own phase, then +1, −1, +2, −2 …
+ * A pen claiming n rows takes the slots with rank < n.
+ */
+function slotRank(slot, pen) {
+  const d = (((slot - pen.phase) % pen.every) + pen.every) % pen.every
+  if (d === 0) return 0
+  return d <= pen.every / 2 ? 2 * d - 1 : 2 * (pen.every - d)
+}
 
 /** [from, to) widened by `grow` on both ends, except a band ending at 1 also takes 1. */
 const inBand = (n, band, grow = 0) => n >= band.from - grow && (n < band.to + grow || band.to >= 1)
@@ -221,9 +248,25 @@ class MyCell extends GridCell {
     this.bands = bands.filter(band => inBand(this.noise, band, grow))
   }
 
-  /** Pens this cell plots on (two overlapping bands on one pen → once). */
-  pens() {
-    return [...new Set(this.bands.map(band => band.pen))]
+  /** Rows claimed per pen this cell plots on: the largest over that pen's bands. */
+  rowCounts() {
+    const { lerp } = shortcuts(this.grid.utils)
+    const counts = new Map()
+    this.bands.forEach(band => {
+      const [a, b] = band.rows ?? [1, 1]
+      const t = Math.max(0, Math.min(1, (this.noise - band.from) / (band.to - band.from)))
+      const n = Math.round(lerp(a, b, t))
+      counts.set(band.pen, Math.max(counts.get(band.pen) ?? 0, n))
+    })
+    return counts
+  }
+
+  /** The one pen drawing this cell's row: innermost pen that claims the row's slot. */
+  owner(pens) {
+    const counts = this.rowCounts()
+    return [...pens].reverse().find(pen =>
+      counts.has(pen.id) && slotRank(this.row, pen) < counts.get(pen.id)
+    )
   }
 
   // ── line: cl → cr; cr of this cell === cl of the cell to the right ──
@@ -309,13 +352,12 @@ export function draw(context) {
   })
 
 
-  // LINES — per pen: its own lattice's segments where the cell is in its bands
-  // and the row is one of the pen's rows
+  // LINES — per cell, the row goes to its owner pen, drawn on that pen's lattice
 
-  grid.forEach(cell => cell.pens().forEach(id => {
-    const pen = pens.find(p => p.id === id)
-    if (drawsRow(pen, cell.row)) pen.segs.push(pen.grid.at(cell.row, cell.col).line())
-  }))
+  grid.forEach(cell => {
+    const pen = cell.owner(pens)
+    if (pen) pen.segs.push(pen.grid.at(cell.row, cell.col).line())
+  })
 
 
   // DRAWING — one group per pen, one path per continuous run
@@ -327,7 +369,7 @@ export function draw(context) {
   const penW = mm(c.penMm)
 
   pens.forEach(({ id, color, segs }) => {
-    const stroke = c.mono ? monoStroke : theme.palette[color]
+    const stroke = c.mono ? monoStroke : color
     const pen = group(id, svg.stage)
     pen.setAttribute('fill', 'none')
     pen.setAttribute('stroke', stroke)

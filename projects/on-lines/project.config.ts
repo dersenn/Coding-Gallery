@@ -545,11 +545,11 @@ const WATER_LINES_03_CONTROLS: ProjectControlDefinition[] = [
     collapsible: true,
     defaultOpen: true,
     controls: [
-      { key: 'rows', label: 'Lines (rows)', type: 'slider', default: 210, min: 10, max: 300, step: 1 },
+      { key: 'rows', label: 'Lines (rows)', type: 'slider', default: 130, min: 10, max: 300, step: 1 },
       { key: 'cols', label: 'Steps per line (cols)', type: 'slider', default: 270, min: 10, max: 400, step: 1 },
-      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.45, min: 0.05, max: 2, step: 0.05 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 2.2, min: 0.05, max: 3, step: 0.05 },
       { key: 'negative', label: 'Preview negative', type: 'toggle', default: true },
-      { key: 'mono', label: 'Preview mono', type: 'toggle', default: true },
+      { key: 'mono', label: 'Preview mono', type: 'toggle', default: false },
       { key: 'overprint', label: 'Simulate overprint', type: 'toggle', default: false },
       { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
     ]
@@ -1083,7 +1083,7 @@ const SKETCHES: ProjectSketchDefinition[] = [
     label: 'Water Lines 03',
     technique: 'svg',
     container: {
-      print: { width: 105, height: 148, unit: 'mm', dpi: 25.4, bleed: 0, margin: [6, 6, 9, 6], target: 'svg' },
+      print: { width: 297, height: 420, unit: 'mm', dpi: 25.4, bleed: 0, margin: [15, 15, 22, 15], target: 'svg' },
       padding: '3vmin',
     },
     module: './sketches/water-lines-03.js',
