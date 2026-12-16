@@ -1017,6 +1017,89 @@ const CONTOURS_CONTROLS: ProjectControlDefinition[] = [
   },
 ]
 
+const PINE_BRANCHES_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'branches',
+    label: 'Branches',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'layers', label: 'Layers (back → front)', type: 'slider', default: 4, min: 1, max: 8, step: 1 },
+      { key: 'branches', label: 'Branches per layer', type: 'slider', default: 9, min: 1, max: 40, step: 1, randomize: true },
+      { key: 'lenMinMm', label: 'Length min (mm)', type: 'slider', default: 50, min: 10, max: 200, step: 1, randomize: true },
+      { key: 'lenMaxMm', label: 'Length max (mm)', type: 'slider', default: 110, min: 10, max: 300, step: 1, randomize: true },
+      { key: 'flowDeg', label: 'Main direction (°)', type: 'slider', default: -55, min: -180, max: 180, step: 1, randomize: true },
+      { key: 'spreadDeg', label: 'Direction spread (±°)', type: 'slider', default: 50, min: 0, max: 180, step: 1, randomize: true },
+      { key: 'bendDeg', label: 'Bend (° per cm)', type: 'slider', default: 8, min: 0, max: 60, step: 0.5, randomize: true },
+      { key: 'bendScale', label: 'Bend noise scale (1/mm)', type: 'slider', default: 0.02, min: 0.002, max: 0.2, step: 0.001, randomize: true },
+      { key: 'showStems', label: 'Draw stems', type: 'toggle', default: false },
+    ]
+  },
+  {
+    id: 'needles',
+    label: 'Needles',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'needleMm', label: 'Length (mm)', type: 'slider', default: 16, min: 2, max: 60, step: 0.5, randomize: true },
+      { key: 'lenJitter', label: 'Length jitter', type: 'slider', default: 0.2, min: 0, max: 0.8, step: 0.01, randomize: true },
+      { key: 'tipTaper', label: 'Tip taper', type: 'slider', default: 0.6, min: 0, max: 1, step: 0.01, randomize: true },
+      { key: 'nodeMm', label: 'Node spacing (mm)', type: 'slider', default: 1.4, min: 0.3, max: 6, step: 0.1 },
+      { key: 'perNode', label: 'Needles per node', type: 'slider', default: 2, min: 1, max: 6, step: 1 },
+      { key: 'sweepDeg', label: 'Sweep from stem (°)', type: 'slider', default: 38, min: 5, max: 90, step: 1, randomize: true },
+      { key: 'sweepJitter', label: 'Sweep jitter', type: 'slider', default: 0.3, min: 0, max: 1, step: 0.01, randomize: true },
+      { key: 'curveDeg', label: 'Curve (°)', type: 'slider', default: 10, min: 0, max: 45, step: 1, randomize: true },
+    ]
+  },
+  {
+    id: 'depth',
+    label: 'Depth',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'occlude', label: 'Occlusion (front hides back)', type: 'toggle', default: true },
+      { key: 'cover', label: 'Body cover', type: 'slider', default: 0.8, min: 0.1, max: 1.6, step: 0.01, visibleWhenSelectKey: 'occlude', visibleWhenSelectValue: true },
+      { key: 'backThin', label: 'Thin back layers', type: 'slider', default: 0.3, min: 0, max: 0.95, step: 0.01, randomize: true },
+    ]
+  },
+  {
+    id: 'highlights',
+    label: 'Highlights',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'hlLayers', label: 'Lit layers (from front)', type: 'slider', default: 2, min: 0, max: 8, step: 1 },
+      { key: 'hlAmount', label: 'Amount', type: 'slider', default: 0.3, min: 0, max: 1, step: 0.01, randomize: true },
+      { key: 'hlScale', label: 'Light noise scale (1/mm)', type: 'slider', default: 0.03, min: 0.002, max: 0.2, step: 0.001, randomize: true },
+      { key: 'hlPortion', label: 'Lit portion (tip → whole)', type: 'slider', default: 0.5, min: 0.1, max: 1, step: 0.05 },
+      { key: 'whiteShare', label: 'White share (vs yellow)', type: 'slider', default: 0.35, min: 0, max: 1, step: 0.01, randomize: true },
+    ]
+  },
+  {
+    id: 'pens',
+    label: 'Pens & paper',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: false,
+    controls: [
+      { key: 'greens', label: 'Greens (pens)', type: 'slider', default: 2, min: 1, max: 3, step: 1 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.5, min: 0.05, max: 2, step: 0.05 },
+      { key: 'paperColor', label: 'Paper', type: 'color', default: '#f4f1ea' },
+      { key: 'colorDark', label: 'Pen: green dark', type: 'color', default: '#1f3d2b' },
+      { key: 'colorMid', label: 'Pen: green mid', type: 'color', default: '#2e6b3c', visibleWhenSelectKey: 'greens', visibleWhenSelectValue: 3 },
+      { key: 'colorLight', label: 'Pen: green light', type: 'color', default: '#6fa65a', visibleWhenSelectKey: 'greens', visibleWhenSelectValues: [2, 3] },
+      { key: 'colorYellow', label: 'Pen: yellow', type: 'color', default: '#e3c93a' },
+      { key: 'colorWhite', label: 'Pen: white', type: 'color', default: '#ffffff' },
+      { key: 'overprint', label: 'Simulate overprint (Pitt)', type: 'toggle', default: false },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+]
+
 const metadata = {
   "id": "on-lines",
   "title": "On Lines",
@@ -1268,6 +1351,18 @@ const SKETCHES: ProjectSketchDefinition[] = [
     },
     module: './sketches/contours-svg.js',
     controls: CONTOURS_CONTROLS,
+    actions: SVG_ACTIONS,
+  },
+  {
+    id: 'pine-branches-svg',
+    label: 'Pine Branches',
+    technique: 'svg',
+    container: {
+      print: { width: 105, height: 148, unit: 'mm', dpi: 25.4, bleed: 0, margin: [6, 6, 6, 6], target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/pine-branches-svg.js',
+    controls: PINE_BRANCHES_CONTROLS,
     actions: SVG_ACTIONS,
   },
 ]
