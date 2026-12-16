@@ -52,31 +52,31 @@ const PENS = [
 // BANDS — which pen goes where, [from, to) of the normalised noise (0 … 1).
 // Nested: blue widest, white innermost (pops). The normalised noise is
 // bell-shaped, so troughs sit on the bulge, highlights in the tails.
-//   0 – .30    ramp up to full at 0        (blue alone .24 – .30)
-//   .30 – .36  trough, not drawn
-//   .36 – .56  glint: blue builds up from .36, hard edge at .40 for the rest,
-//              fades to .50, blue alone again to .56
-//   .56 – .70  trough, not drawn
-//   .70 – 1    ramp up to full at 1        (blue alone .70 – .76)
+//   0 – .31    ramp up to full at 0        (blue alone .24 – .31)
+//   .31 – .355 trough, not drawn
+//   .355 – .575 glint: blue builds up from .355, hard edge at .40 for the rest,
+//              fades to .50, blue alone again to .575
+//   .575 – .68 trough, not drawn
+//   .68 – 1    ramp up to full at 1        (blue alone .68 – .76)
 // `rows` (optional, default 1): rows of `every` the pen claims, [atFrom, atTo].
 // A pen in several bands takes the largest count.
 
 const BANDS = [
-  { from: 0.00, to: 0.22, pen: 'blue', rows: [4, 4] }, // full blue strength
-  { from: 0.22, to: 0.30, pen: 'blue', rows: [4, 1] }, // short ramp at the trough edge
-  { from: 0.36, to: 0.40, pen: 'blue', rows: [1, 3] },
-  { from: 0.40, to: 0.50, pen: 'blue', rows: [3, 3] },
-  { from: 0.50, to: 0.56, pen: 'blue', rows: [3, 1] },
-  { from: 0.70, to: 0.78, pen: 'blue', rows: [1, 4] },
-  { from: 0.78, to: 1.00, pen: 'blue', rows: [4, 4] },
+  { from: 0.00, to: 0.27, pen: 'blue', rows: [4, 4] }, // full blue strength
+  { from: 0.27, to: 0.31, pen: 'blue', rows: [4, 1] }, // short ramp at the trough edge
+  { from: 0.355, to: 0.375, pen: 'blue', rows: [1, 3] },
+  { from: 0.375, to: 0.54, pen: 'blue', rows: [3, 3] },
+  { from: 0.54, to: 0.575, pen: 'blue', rows: [3, 1] },
+  { from: 0.68, to: 0.72, pen: 'blue', rows: [1, 4] },
+  { from: 0.72, to: 1.00, pen: 'blue', rows: [4, 4] },
 
-  { from: 0.00, to: 0.20, pen: 'aqua-green', rows: [3, 1] },
-  { from: 0.40, to: 0.47, pen: 'aqua-green', rows: [3, 1] },
-  { from: 0.80, to: 1.00, pen: 'aqua-green', rows: [1, 3] },
+  { from: 0.00, to: 0.24, pen: 'aqua-green', rows: [3, 1] },
+  { from: 0.40, to: 0.50, pen: 'aqua-green', rows: [3, 1] },
+  { from: 0.76, to: 1.00, pen: 'aqua-green', rows: [1, 3] },
 
-  { from: 0.00, to: 0.14, pen: 'sky-blue', rows: [3, 1] },
-  { from: 0.40, to: 0.45, pen: 'sky-blue', rows: [3, 1] },
-  { from: 0.86, to: 1.00, pen: 'sky-blue', rows: [1, 3] },
+  { from: 0.00, to: 0.19, pen: 'sky-blue', rows: [3, 1] },
+  { from: 0.40, to: 0.48, pen: 'sky-blue', rows: [3, 1] },
+  { from: 0.81, to: 1.00, pen: 'sky-blue', rows: [1, 3] },
 
   { from: 0.00, to: 0.08, pen: 'sunshine-yellow', rows: [3, 1] },
   { from: 0.40, to: 0.43, pen: 'sunshine-yellow', rows: [3, 1] },
