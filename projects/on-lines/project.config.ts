@@ -600,6 +600,69 @@ const WATER_LINES_03_CONTROLS: ProjectControlDefinition[] = [
   },
 ]
 
+const WATER_LINES_03_MONO_CONTROLS: ProjectControlDefinition[] = [
+  {
+    id: 'lines',
+    label: 'Lines',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'rows', label: 'Lines (rows)', type: 'slider', default: 300, min: 10, max: 400, step: 1 },
+      { key: 'cols', label: 'Steps per line (cols)', type: 'slider', default: 270, min: 10, max: 400, step: 1 },
+      { key: 'penMm', label: 'Pen width (mm)', type: 'slider', default: 0.45, min: 0.05, max: 3, step: 0.05 },
+      { key: 'negative', label: 'Preview negative', type: 'toggle', default: true },
+      { key: 'mono', label: 'Preview mono', type: 'toggle', default: true },
+      { key: 'overprint', label: 'Simulate overprint', type: 'toggle', default: false },
+      { key: 'showTrim', label: 'Show trim', type: 'toggle', default: false },
+    ]
+  },
+  {
+    id: 'noise',
+    label: 'Noise (density + warp)',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'scale', label: 'Scale (1/mm)', type: 'slider', default: 0.02, min: 0.002, max: 0.2, step: 0.001, randomize: true },
+      { key: 'stretchX', label: 'Stretch X', type: 'slider', default: 0.6, min: 0.05, max: 5, step: 0.05, randomize: true },
+      { key: 'stretchY', label: 'Stretch Y', type: 'slider', default: 1.8, min: 0.05, max: 5, step: 0.05, randomize: true },
+      { key: 'octaves', label: 'Octaves', type: 'slider', default: 2, min: 1, max: 6, step: 1, randomize: true },
+      { key: 'lacunarity', label: 'Lacunarity', type: 'slider', default: 2.0, min: 1.2, max: 4.0, step: 0.1, visibleWhenSelectKey: 'octaves', visibleWhenSelectValues: [2, 3, 4, 5, 6] },
+      { key: 'persistence', label: 'Persistence', type: 'slider', default: 0.45, min: 0.1, max: 0.95, step: 0.05, visibleWhenSelectKey: 'octaves', visibleWhenSelectValues: [2, 3, 4, 5, 6] },
+    ]
+  },
+  {
+    id: 'depth',
+    label: 'Depth (top far → bottom near)',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'depthCurve', label: 'Depth curve', type: 'slider', default: 2.3, min: 0.2, max: 4, step: 0.05 },
+      { key: 'contrastTop', label: 'Contrast top', type: 'slider', default: 1, min: 0.1, max: 5, step: 0.05, randomize: true },
+      { key: 'contrastBottom', label: 'Contrast bottom', type: 'slider', default: 1.8, min: 0.1, max: 5, step: 0.05, randomize: true },
+      { key: 'invertContrast', label: 'Invert contrast', type: 'toggle', default: false },
+      { key: 'growTop', label: 'Band grow top', type: 'slider', default: 0, min: -0.15, max: 0.15, step: 0.005, randomize: true },
+      { key: 'growBottom', label: 'Band grow bottom', type: 'slider', default: 0.15, min: -0.15, max: 0.15, step: 0.005, randomize: true },
+      { key: 'invertGrow', label: 'Invert band grow', type: 'toggle', default: false },
+    ]
+  },
+  {
+    id: 'warp',
+    label: 'Warp',
+    type: 'group',
+    collapsible: true,
+    defaultOpen: true,
+    controls: [
+      { key: 'warpAmpMm', label: 'Warp amp (mm)', type: 'slider', default: 1.5, min: 0, max: 30, step: 0.1 },
+      { key: 'penOffset', label: 'Pen offset (noise)', type: 'slider', default: 12, min: 0, max: 300, step: 1 },
+      { key: 'pinEdges', label: 'Pin edges', type: 'toggle', default: true },
+      { key: 'pinFalloff', label: 'Pin falloff', type: 'slider', default: 20, min: 0, max: 80, step: 1, visibleWhenSelectKey: 'pinEdges', visibleWhenSelectValue: true },
+    ]
+  },
+]
+
 const HERSHEY_SPECIMEN_CONTROLS: ProjectControlDefinition[] = [
   {
     id: 'type',
@@ -1171,6 +1234,18 @@ const SKETCHES: ProjectSketchDefinition[] = [
     },
     module: './sketches/water-lines-03.js',
     controls: WATER_LINES_03_CONTROLS,
+    actions: SVG_ACTIONS,
+  },
+  {
+    id: 'water-lines-03-mono',
+    label: 'Water Lines 03 Mono',
+    technique: 'svg',
+    container: {
+      print: { width: 105, height: 148, unit: 'mm', dpi: 25.4, bleed: 0, margin: [6, 6, 9, 6], target: 'svg' },
+      padding: '3vmin',
+    },
+    module: './sketches/water-lines-03-mono.js',
+    controls: WATER_LINES_03_MONO_CONTROLS,
     actions: SVG_ACTIONS,
   },
   {
