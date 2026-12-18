@@ -181,7 +181,7 @@ export function draw(context) {
 
   // warp: palette[2]; wefts: palette[3] onwards, wrapping round, skipping the warp colour
   const warpColor = theme.palette[2]
-  const weftColors = [3, 4, 5, 0, 1].map(i => theme.palette[i]).slice(0, c.weftColors)
+  const weftColors = [4, 3, 4, 5, 0, 1].map(i => theme.palette[i]).slice(0, c.weftColors)
 
   const names = Object.keys(WEAVES)
   const order = c.weave === 'patchwork' ? (c.shuffleWeaves ? shuffle(names) : names) : [c.weave]
